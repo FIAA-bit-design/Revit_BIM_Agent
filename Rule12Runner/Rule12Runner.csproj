@@ -12,6 +12,7 @@
   <Import Project=".\Configurations.targets" />
   <ItemGroup>
     <Compile Include="..\CSharpRules\Rule12HideDuplicateCableTrays.cs" Link="Rule12HideDuplicateCableTrays.cs" />
+    <Compile Include="..\CSharpRules\Rule14RoomValueValidator.cs" Link="Rule14RoomValueValidator.cs" />
     <Compile Include="..\CSharpRules\DrofusRouteQueueStore.cs" Link="DrofusRouteQueueStore.cs" />
     <Compile Include="..\CSharpRules\DrofusRouteQueueRunner.cs" Link="DrofusRouteQueueRunner.cs" />
     <Compile Include="..\CSharpRules\DrofusRouteQueueReport.cs" Link="DrofusRouteQueueReport.cs" />

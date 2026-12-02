@@ -14,17 +14,15 @@ namespace CW.Assistant.Generated;
 
 internal sealed class Rule14MissingRoomInformationReport
 {
-    internal const string Version = "0.0.9";
-    internal const string BasModelTitle = "U_F_BAS_FBU_RIE_XXX";
-    internal const string BasModelPath = "Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt";
-    internal const string StaModelTitle = "U_F_STA_FBU_RIE_XXX";
-    internal const string StaModelPath = "Autodesk Docs://Fornebubanen/U_F_STA_FBU_RIE_XXX.rvt";
+    internal const string Version = "0.0.12";
+    internal const string StaModelTitle = "U_F_BAS_FBU_RIE_XXX";
+    internal const string StaModelPath = "Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt";
 
     internal static readonly string[] RoomParameterNames = { "Romnavn", "dRofus_RoomfunctionNo" };
     internal static readonly string[] Headers =
     {
         "Avvik", "ElementId", "Revit-kategori", "FOB_Leveransepakke", "FOB_Entreprise",
-        "FOB_Merkestreng", "Familienavn", "Type", "Romnavn", "dRofus_RoomfunctionNo"
+        "FOB_Merkestreng", "PGF_RIE_Kommentar", "Familienavn", "Type", "Romnavn", "dRofus_RoomfunctionNo"
     };
     internal static readonly string[] ExceptionHeaders = Headers.Append("Unntaksregel").ToArray();
 
@@ -37,6 +35,7 @@ internal sealed class Rule14MissingRoomInformationReport
             ["FOB_Leveransepakke"] = 22,
             ["FOB_Entreprise"] = 16,
             ["FOB_Merkestreng"] = 34,
+            ["PGF_RIE_Kommentar"] = 48,
             ["Familienavn"] = 30,
             ["Type"] = 30,
             ["Romnavn"] = 24,
@@ -46,9 +45,6 @@ internal sealed class Rule14MissingRoomInformationReport
 
     private const string MissingMarker = "--";
     private const string IfcExcludeParameterName = "MC Exclude From IFC View";
-    private const string TemporaryDeliveryWorkset = "RIE Temp Varelevering";
-    private const string SpaceRoomConduitTypeName = "Trekkerør 25 mm K5B";
-    private const string SpaceRoomElbowTypeName = "Trekkerør bend 25 mm K5B";
 
     private static readonly HashSet<long> ElectricalCategoryIds = new(
         new[]
@@ -107,9 +103,9 @@ internal sealed class Rule14MissingRoomInformationReport
                 string value = string.Join(" | ", parameters.Select(GetParameterText));
                 values[parameterName] = value;
 
-                string? issue = Rule14RoomValueValidator.FindParameterIssue(parameters.Count,
-                    parameters.Count == 1 ? parameters[0].StorageType.ToString() : null,
-                    parameters.Count == 1 ? parameters[0].AsString() : null,
+                string? issue = Rule14RoomValueValidator.FindParameterIssue(
+                    parameters.Select(parameter => (parameter.StorageType.ToString(),
+                        parameter.StorageType == StorageType.String ? parameter.AsString() : null)).ToArray(),
                     requiresPlaceholder);
                 if (issue is not null) issues.Add(parameterName + ": " + issue);
             }
@@ -124,6 +120,7 @@ internal sealed class Rule14MissingRoomInformationReport
                 GetInstanceParameterText(element, "FOB_Leveransepakke"),
                 GetInstanceParameterText(element, "FOB_Entreprise"),
                 GetInstanceParameterText(element, "FOB_Merkestreng"),
+                GetInstanceParameterText(element, "PGF_RIE_Kommentar"),
                 familyName,
                 GetTypeName(element),
                 values["Romnavn"],
@@ -143,22 +140,33 @@ internal sealed class Rule14MissingRoomInformationReport
         cancellationToken.ThrowIfCancellationRequested();
         string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
         string reportPath = Path.Combine(reportDirectory, "Mangler_rominformasjon " + timestamp + ".xlsx");
-        ExcelListReportWriter.Write(reportPath, new[]
+        Rule14ReportFileManager.DeleteMostRecentReport(reportDirectory);
+        int writeAttempts = Rule14ReportFileManager.WriteReportWithRetry(reportPath, temporaryPath =>
+            ExcelListReportWriter.Write(temporaryPath, new[]
         {
             new ExcelListReportWriter.WorksheetData("Mangler rominfo", Headers, rows, columnWidths: ReportColumnWidths),
             new ExcelListReportWriter.WorksheetData("Unntak", ExceptionHeaders, exceptionRows, columnWidths: ReportColumnWidths)
-        });
+        }), cancellationToken);
 
-        return string.Format(CultureInfo.InvariantCulture,
+        string result = string.Format(CultureInfo.InvariantCulture,
             "Regel 14 v{0}: elementer i utvalget {1}; mangler eller ugyldig rominformasjon {2}; unntatt etter arbeidsboken {3}; rapport: {4}",
             Version, scopedCount, rows.Count, exceptionRows.Count, reportPath);
+        return writeAttempts == 1
+            ? result
+            : result + "; rapporten ble skrevet etter " + writeAttempts.ToString(CultureInfo.InvariantCulture) + " forsøk.";
     }
 
     private static bool IsTarget(Element element)
     {
         long categoryId = element.Category?.Id.Value ?? long.MinValue;
         if (!ElectricalCategoryIds.Contains(categoryId) || CenterLineCategoryIds.Contains(categoryId)) return false;
-        if (IsTemporaryDeliveryException(element) || IsExcludedFromIfc(element)) return false;
+        if (element.Document.GetElement(element.CreatedPhaseId) is Phase phase
+            && string.Equals(phase.Name, "PERMANENT", StringComparison.Ordinal)) return false;
+        if ((IsCategory(element, BuiltInCategory.OST_Conduit)
+                || IsCategory(element, BuiltInCategory.OST_ConduitFitting))
+            && Rule14RoomValueValidator.HasSizeBelow50Mm(GetSingleStringInstanceParameter(element, "Size")))
+            return false;
+        if (IsExcludedFromIfc(element)) return false;
 
         IList<Parameter> parameters = element.GetParameters("FOB_Entreprise");
         if (parameters.Count != 1 || parameters[0].StorageType != StorageType.String) return false;
@@ -169,8 +177,8 @@ internal sealed class Rule14MissingRoomInformationReport
 
     private static bool RequiresRoomPlaceholder(Element element)
     {
-        if (UsesConduitSpaceRoom(element)) return false;
-        if (IsCategory(element, BuiltInCategory.OST_Conduit)
+        if ((IsCategory(element, BuiltInCategory.OST_Conduit)
+                || IsCategory(element, BuiltInCategory.OST_ConduitFitting))
             && !Rule14RoomValueValidator.RequiresConduitPlaceholder(
                 GetInstanceParameterText(element, "FOB_Entreprise"),
                 GetSingleStringInstanceParameter(element, "Size"))) return false;
@@ -182,46 +190,6 @@ internal sealed class Rule14MissingRoomInformationReport
             && parameters[0].StorageType == StorageType.String
             && string.Equals(parameters[0].AsString(), "Infoelement", StringComparison.Ordinal);
     }
-
-    private static bool UsesConduitSpaceRoom(Element element)
-    {
-        if (IsCategory(element, BuiltInCategory.OST_Conduit))
-            return string.Equals(GetTypeElement(element)?.Name, SpaceRoomConduitTypeName, StringComparison.Ordinal);
-        if (!IsCategory(element, BuiltInCategory.OST_ConduitFitting) || element is not FamilyInstance fitting)
-            return false;
-
-        Parameter? part = fitting.Symbol.Family.get_Parameter(BuiltInParameter.FAMILY_CONTENT_PART_TYPE);
-        if (part is null || part.StorageType != StorageType.Integer || part.AsInteger() != (int)PartType.Elbow)
-            return false;
-        return string.Equals(fitting.Symbol.Name, SpaceRoomElbowTypeName, StringComparison.Ordinal)
-            || GetConnectedConduits(fitting).Any(source =>
-                string.Equals(GetTypeElement(source)?.Name, SpaceRoomConduitTypeName, StringComparison.Ordinal));
-    }
-
-    private static List<Element> GetConnectedConduits(FamilyInstance fitting)
-    {
-        var connected = new Dictionary<long, Element>();
-        if (fitting.MEPModel?.ConnectorManager is null) return connected.Values.ToList();
-        foreach (Connector connector in fitting.MEPModel.ConnectorManager.Connectors)
-        {
-            if (connector.ConnectorType != ConnectorType.End) continue;
-            foreach (Connector reference in connector.AllRefs)
-            {
-                Element source = reference.Owner;
-                if (reference.ConnectorType == ConnectorType.End
-                    && IsCategory(source, BuiltInCategory.OST_Conduit)
-                    && connector.IsConnectedTo(reference)
-                    && reference.IsConnectedTo(connector))
-                    connected[source.Id.Value] = source;
-            }
-        }
-        return connected.Values.ToList();
-    }
-
-    private static bool IsTemporaryDeliveryException(Element element) =>
-        string.Equals(element.Document.Title, BasModelTitle, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(element.Document.GetWorksetTable().GetWorkset(element.WorksetId)?.Name,
-            TemporaryDeliveryWorkset, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsExcludedFromIfc(Element element)
     {
@@ -266,12 +234,10 @@ internal sealed class Rule14MissingRoomInformationReport
 
     private static void EnsureSupportedModel(Document document)
     {
-        bool isBas = string.Equals(document.Title, BasModelTitle, StringComparison.Ordinal)
-            && string.Equals(document.PathName, BasModelPath, StringComparison.Ordinal);
         bool isSta = string.Equals(document.Title, StaModelTitle, StringComparison.Ordinal)
             && string.Equals(document.PathName, StaModelPath, StringComparison.Ordinal);
-        if (!isBas && !isSta)
-            throw new InvalidOperationException("Regel 14 støtter bare de verifiserte BAS- og STA-modellene.");
+        if (!isSta)
+            throw new InvalidOperationException("Regel 14 støtter bare den verifiserte BAS FBU-modellen.");
     }
 
     private static string ResolveRoot(string workspaceRoot)

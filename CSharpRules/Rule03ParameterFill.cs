@@ -34,6 +34,7 @@ namespace CW.Assistant.Generated
         private const string MasterLinkTitle = "PGF_RIE_Master";
         private const string MasterLinkInstanceNamePrefix = "PGF_RIE_Master.rvt : ";
         private const string BuildingSystemsMarkerParameter = "PGF_RIE_Bygg_VVSsystemer";
+        private const string ConnectionPointEntityStatusParameter = "FOB_ENTstatus";
         private const string MissingMarker = "--";
         private const string LogPath = @"D:\Revit\Python\Revit_BIM_Agent\logs\history\Rule03_ParameterFill.log";
         private const string ParameterWorkbookPath = @"D:\Revit\Python\Revit_BIM_Agent\config\Parameterliste.xlsx";
@@ -105,6 +106,35 @@ namespace CW.Assistant.Generated
             }
         }
 
+        private sealed class WorksetCheckoutFailurePreprocessor : IFailuresPreprocessor
+        {
+            private const string LargeCheckoutMessage = "checkoutalargenumberofelements";
+            private readonly List<string> log;
+
+            internal WorksetCheckoutFailurePreprocessor(List<string> log)
+            {
+                this.log = log;
+            }
+
+            public FailureProcessingResult PreprocessFailures(FailuresAccessor failuresAccessor)
+            {
+                bool resolved = false;
+                foreach (FailureMessageAccessor failure in failuresAccessor.GetFailureMessages())
+                {
+                    string normalized = new string((failure.GetDescriptionText() ?? string.Empty).Where(char.IsLetterOrDigit).ToArray());
+                    if (normalized.IndexOf(LargeCheckoutMessage, StringComparison.OrdinalIgnoreCase) < 0
+                        || !failure.HasResolutions())
+                    {
+                        continue;
+                    }
+                    failuresAccessor.ResolveFailure(failure);
+                    resolved = true;
+                    log.Add("WORKSHARING: valgte standardløsningen Check Out Worksets for feilmeldingen om mange elementer.");
+                }
+                return resolved ? FailureProcessingResult.ProceedWithCommit : FailureProcessingResult.Continue;
+            }
+        }
+
         private sealed class WorksetCheckoutDialogHandler
         {
             private const string LargeCheckoutMessage = "trying to check out a large number of elements";
@@ -170,16 +200,6 @@ namespace CW.Assistant.Generated
                 string.Format(CultureInfo.InvariantCulture, "=== Regel 3 v{0} | {1:O} | {2} ===", ScriptVersion, DateTime.Now, activeDocument.Title),
                 "Dokument: " + activeDocument.Title
             };
-            List<Dictionary<string, string>> drofusReference;
-            try
-            {
-                drofusReference = ValidateDrofusReference(activeDocument);
-            }
-            catch (Exception exception)
-            {
-                log.Add("BLOKKERING: dRofus-referansen kunne ikke godkjennes: " + exception.Message);
-                return SaveAndReturn(log, "Regel 3 stoppet før skriving: dRofus-referansen må avklares.");
-            }
             List<string> parameterNames;
             try
             {
@@ -436,6 +456,35 @@ namespace CW.Assistant.Generated
                     {
                         continue;
                     }
+                    if (string.Equals(name, ConnectionPointEntityStatusParameter, StringComparison.Ordinal)
+                        && IsConnectionPoint(instance))
+                    {
+                        if (parameter.StorageType != StorageType.String
+                            && parameter.StorageType != StorageType.Integer
+                            && parameter.StorageType != StorageType.Double)
+                        {
+                            unresolvedCount++;
+                            log.Add(FormatIssue(instance, name, "koblingspunktregelen krever en tekst-, heltalls- eller desimaltallsparameter"));
+                            continue;
+                        }
+
+                        bool alreadyOne = parameter.StorageType switch
+                        {
+                            StorageType.String => string.Equals(parameter.AsString(), "1", StringComparison.Ordinal),
+                            StorageType.Integer => parameter.AsInteger() == 1,
+                            _ => string.Equals(GetParameterText(parameter).Trim(), "1", StringComparison.Ordinal)
+                        };
+                        if (alreadyOne)
+                        {
+                            preservedCount++;
+                            continue;
+                        }
+
+                        ScheduleWrite(instance, parameter, "1",
+                            "FOB_ENTstatus settes alltid til 1 for koblingspunkter",
+                            writes, scheduled, log, ref readOnlyCount, ref unresolvedCount);
+                        continue;
+                    }
                     if (string.Equals(name, BuildingSystemsMarkerParameter, StringComparison.Ordinal))
                     {
                         if (parameter.StorageType != StorageType.String)
@@ -528,16 +577,6 @@ namespace CW.Assistant.Generated
                 }
             }
 
-            try
-            {
-                ValidateDrofusPlannedWrites(drofusReference, writes);
-            }
-            catch (Exception exception)
-            {
-                log.Add("BLOKKERING: Planen bryter dRofus-identitetsvernet: " + exception.Message);
-                return SaveAndReturn(log, "Regel 3 stoppet før skriving: eksisterende dRofus-koblinger er beskyttet.", reportContext);
-                            return SaveAndReturn(log, "Regel 3 stoppet før skriving: eksisterende dRofus-koblinger er beskyttet.", reportContext);
-            }
             int updated = 0;
             int failedWrites = 0;
             bool transactionCommitted = writes.Count == 0;
@@ -549,6 +588,9 @@ namespace CW.Assistant.Generated
                 {
                     using (var transaction = new Transaction(activeDocument, "Regel 3 - fyll og kontroller parametere"))
                     {
+                        FailureHandlingOptions failureOptions = transaction.GetFailureHandlingOptions();
+                        failureOptions.SetFailuresPreprocessor(new WorksetCheckoutFailurePreprocessor(log));
+                        transaction.SetFailureHandlingOptions(failureOptions);
                         TransactionStatus startStatus = transaction.Start();
                         if (startStatus != TransactionStatus.Started)
                         {
@@ -1677,6 +1719,19 @@ namespace CW.Assistant.Generated
         private static bool IsCategory(Element element, BuiltInCategory category)
         {
             return element.Category is not null && element.Category.Id.Value == (long)category;
+        }
+
+        private static bool IsConnectionPoint(Element element)
+        {
+            long categoryId = element.Category?.Id.Value ?? long.MinValue;
+            return IsConnectionPointCategoryAndFamily(categoryId, GetNearestValueFamilyName(element.Document, element));
+        }
+
+        private static bool IsConnectionPointCategoryAndFamily(long categoryId, string familyName)
+        {
+            return (categoryId == (long)BuiltInCategory.OST_ElectricalFixtures
+                    || categoryId == (long)BuiltInCategory.OST_CommunicationDevices)
+                && familyName.StartsWith("Koblingspunkt", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsStaModel(Document document)

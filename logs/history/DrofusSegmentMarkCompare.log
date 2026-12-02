@@ -1,0 +1,46 @@
+﻿DrofusSegmentMarkCompare | 2026-11-23T15:05:16.3099757+01:00
+Modell=U_F_BAS_FBU_RIE_XXX
+
+Leste 1 segmenter fra fasiten.
+
+Aktivt view: KS Kablebro alle K5B
+
+Resultat: 0 avvik av 1 segmenter
+
+Markerer 0 elementer rødt...
+
+DrofusSegmentMarkCompare | 2026-11-23T15:05:47.7399013+01:00
+Modell=U_F_BAS_FBU_RIE_XXX
+
+Leste 1 segmenter fra fasiten.
+
+Aktivt view: KS Kablebro alle K5B
+
+Resultat: 0 avvik av 1 segmenter
+
+Markerer 0 elementer rødt...
+
+DrofusSegmentMarkCompare | 2026-11-23T15:06:18.5415654+01:00
+Modell=U_F_BAS_FBU_RIE_XXX
+
+Leste 74 segmenter fra fasiten.
+
+Aktivt view: KS Kablebro alle K5B
+
+Resultat: 10 avvik av 74 segmenter
+
+Avvik-detaljer:
+  Id 14211731: RomID: ''→'0'
+  Id 12724055: RomID: ''→'0'
+  Id 12351767: RomID: ''→'0'
+  Id 12351769: RomID: ''→'0'
+  Id 12351771: RomID: ''→'0'
+  Id 12351773: RomID: ''→'0'
+  Id 12351754: RomID: ''→'0'
+  Id 12351756: RomID: ''→'0'
+  Id 12351758: RomID: ''→'0'
+  Id 12351760: RomID: ''→'0'
+
+Markerer 10 elementer rødt...
+Markert 10 elementer rødt i viewet.
+

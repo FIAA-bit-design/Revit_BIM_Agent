@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Autodesk.Revit.DB;
 
 namespace CW.Assistant.Generated
 {
@@ -22,6 +23,20 @@ namespace CW.Assistant.Generated
             {
                 bool actual = (bool)missing.Invoke(null, new object[] { test.Value })!;
                 Require(actual == test.Missing, "Incorrect completeness result for '" + test.Value + "'.");
+            }
+
+            MethodInfo connectionPoint = GetMethod("IsConnectionPointCategoryAndFamily");
+            var connectionPointCases = new (long CategoryId, string FamilyName, bool IsConnectionPoint)[]
+            {
+                ((long)BuiltInCategory.OST_ElectricalFixtures, "Koblingspunkt - El", true),
+                ((long)BuiltInCategory.OST_CommunicationDevices, "koblingspunkt Data", true),
+                ((long)BuiltInCategory.OST_ElectricalEquipment, "Koblingspunkt - El", false),
+                ((long)BuiltInCategory.OST_ElectricalFixtures, "Connection point", false)
+            };
+            foreach (var test in connectionPointCases)
+            {
+                bool actual = (bool)connectionPoint.Invoke(null, new object[] { test.CategoryId, test.FamilyName })!;
+                Require(actual == test.IsConnectionPoint, "Incorrect connection-point classification for '" + test.FamilyName + "'.");
             }
 
             MethodInfo report = GetMethod("ToExcelReportRow");
@@ -77,7 +92,7 @@ namespace CW.Assistant.Generated
                 var referenceRows = (List<Dictionary<string, string>>)sheetReader.Invoke(null, new object[] { sheetName })!;
                 Require(referenceRows.All(r => r.ContainsKey("UniqueId") && r.ContainsKey("ExpectedOccurrenceId")), "Reference headers were not read: " + sheetName);
             }
-            return "Passed: 12 revision-value cases, 3 report-shape cases, 4 reference-approval cases and 4 Excel-sheet checks.";
+            return "Passed: 12 revision-value cases, 4 connection-point cases, 3 report-shape cases, 4 reference-approval cases and 4 Excel-sheet checks.";
         }
 
         private static MethodInfo GetMethod(string name)

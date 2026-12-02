@@ -46,11 +46,9 @@ Ikke overskriv, regenerer, godkjenn eller endre referansen automatisk ved avvik.
 
 ## Regel 3
 
-C#-regelen krever lesbar, godkjent referanse i BAS før den behandler elementer. `Pending`, manglende arbeidsbok, formler, uavklarte rader, endrede registrerte identitetsverdier, manglende referanseelementer eller nye ukjente occurrence-koblinger stopper kjøringen før skriving.
+C#-regelen bruker ikke denne referansen. Etter brukerens beslutning blokkerer verken `Pending`, uavklarte rader eller identitetsverdier i referansen Regel 3, og Regel 3 har ikke lenger noe identitetsvern mot overskriving av `FOB_Merkestreng`, `FOB_Sekvensnummer`, `FOB_Omraade` eller `drofus_occurrence_id`. Referansen er fortsatt relevant for dRofus-viewkontrollen og etter-synk-samordningen.
 
-Planlagte endringer av registrert `FOB_Merkestreng`, `FOB_Sekvensnummer`, `FOB_Omraade` eller `drofus_occurrence_id` og planlagt gjenbruk av reservert merkestreng blokkeres. En nummereringsplan som forsøker å omnummerere eksisterende forekomster skal avvises, ikke gjennomføres for å lukke sekvensgap. Sperren er ikke en garanti for at enhver ny føringsvei kan nummereres automatisk; en avvist plan må undersøkes og korrigeres før kjøring.
-
-Vernet gjelder agentens Regel 3-kode, ikke manuell redigering eller dRofus-tilleggets egen skriving. Kontroller synkretning og parameterkoblinger før neste synk; en endring etter synk skal rapporteres, ikke automatisk gjøres til ny fasit i Excel.
+Kontroller synkretning og parameterkoblinger før neste synk; en endring etter synk skal rapporteres, ikke automatisk gjøres til ny fasit i Excel.
 
 ## Lesende Space-analyse ved manglende romtilhørighet
 

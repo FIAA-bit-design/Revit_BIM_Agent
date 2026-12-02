@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ExtensionId>Rule14Runner</ExtensionId>
     <Authors>AEC AB</Authors>
-    <Version>0.0.9</Version>
+    <Version>0.0.12</Version>
     <Title>Rule14Runner</Title>
     <Description>Read-only report of missing room information in the verified Revit models.</Description>
     <PackageTags>Revit;Assistant;Extension;Automation</PackageTags>
@@ -20,6 +20,7 @@
     <Compile Include="../CSharpRules/Rule14MissingRoomInformationReport.cs" Link="Rule14MissingRoomInformationReport.cs" />
     <Compile Include="../CSharpRules/Rule14ExceptionRules.cs" Link="Rule14ExceptionRules.cs" />
     <Compile Include="../CSharpRules/Rule14RoomValueValidator.cs" Link="Rule14RoomValueValidator.cs" />
+    <Compile Include="../CSharpRules/Rule14ReportFileManager.cs" Link="Rule14ReportFileManager.cs" />
     <Compile Include="../CSharpRules/ExcelListReportWriter.cs" Link="ExcelListReportWriter.cs" />
     <Compile Remove="Tests/**/*.cs" />
   </ItemGroup>

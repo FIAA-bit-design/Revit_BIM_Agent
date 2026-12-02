@@ -1,0 +1,10 @@
+﻿DrofusSegmentMarkCompare | 2026-11-23T15:05:47.7399013+01:00
+Modell=U_F_BAS_FBU_RIE_XXX
+
+Leste 1 segmenter fra fasiten.
+
+Aktivt view: KS Kablebro alle K5B
+
+Resultat: 0 avvik av 1 segmenter
+
+Markerer 0 elementer rødt...

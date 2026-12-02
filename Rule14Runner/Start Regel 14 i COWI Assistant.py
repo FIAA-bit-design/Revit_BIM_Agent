@@ -12,6 +12,8 @@ clr.AddReference("RevitAPIUI")
 from Autodesk.Revit.UI import TaskDialog
 
 
+__version__ = "0.0.1"
+
 SCRIPT_TITLE = "Regel 14"
 FALLBACK_WORKSPACE_ROOT = r"D:\Revit\Python\Revit_BIM_Agent"
 

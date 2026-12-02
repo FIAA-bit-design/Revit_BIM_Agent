@@ -1,0 +1,446 @@
+[
+  {
+    "element_id": 10227355,
+    "merkestreng": "BYG203-460-KAF-072",
+    "sekvens": "072",
+    "room_id": "495"
+  },
+  {
+    "element_id": 9906846,
+    "merkestreng": "BYG203-460-KAF-072",
+    "sekvens": "072",
+    "room_id": "495"
+  },
+  {
+    "element_id": 10980188,
+    "merkestreng": "BYG201-460-KAF-153",
+    "sekvens": "153",
+    "room_id": "3878"
+  },
+  {
+    "element_id": 16706421,
+    "merkestreng": "BYG201-460-KAF-153",
+    "sekvens": "153",
+    "room_id": "2607"
+  },
+  {
+    "element_id": 17678343,
+    "merkestreng": "BYG201-460-KAF-153",
+    "sekvens": "153",
+    "room_id": "2607"
+  },
+  {
+    "element_id": 8569079,
+    "merkestreng": "BYG201-460-KAF-153",
+    "sekvens": "153",
+    "room_id": "2607"
+  },
+  {
+    "element_id": 11208647,
+    "merkestreng": "BYG201-460-KAF-164",
+    "sekvens": "164",
+    "room_id": "2249"
+  },
+  {
+    "element_id": 11208778,
+    "merkestreng": "BYG201-460-KAF-164",
+    "sekvens": "164",
+    "room_id": "2249"
+  },
+  {
+    "element_id": 11226215,
+    "merkestreng": "BYG201-460-KAF-172",
+    "sekvens": "172",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 11226330,
+    "merkestreng": "BYG201-460-KAF-172",
+    "sekvens": "172",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 11226448,
+    "merkestreng": "BYG201-460-KAF-172",
+    "sekvens": "172",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 11226629,
+    "merkestreng": "BYG201-460-KAF-174",
+    "sekvens": "174",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 14195528,
+    "merkestreng": "BYG201-460-KAF-174",
+    "sekvens": "174",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 14195632,
+    "merkestreng": "BYG201-460-KAF-174",
+    "sekvens": "174",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 15395207,
+    "merkestreng": "BYG201-460-KAF-174",
+    "sekvens": "174",
+    "room_id": "2250"
+  },
+  {
+    "element_id": 12264136,
+    "merkestreng": "P14-460-KAF-041",
+    "sekvens": "041",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 14211731,
+    "merkestreng": "P14-460-KAF-041",
+    "sekvens": "041",
+    "room_id": ""
+  },
+  {
+    "element_id": 11835782,
+    "merkestreng": "P14-460-KAF-028",
+    "sekvens": "028",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12262584,
+    "merkestreng": "P14-460-KAF-028",
+    "sekvens": "028",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12262585,
+    "merkestreng": "P14-460-KAF-028",
+    "sekvens": "028",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12264596,
+    "merkestreng": "P14-460-KAF-028",
+    "sekvens": "028",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12265222,
+    "merkestreng": "P14-460-KAF-042",
+    "sekvens": "042",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12265369,
+    "merkestreng": "P14-460-KAF-042",
+    "sekvens": "042",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 12724055,
+    "merkestreng": "P14-460-KAF-042",
+    "sekvens": "042",
+    "room_id": ""
+  },
+  {
+    "element_id": 13562661,
+    "merkestreng": "BYG202-460-KAF-384",
+    "sekvens": "384",
+    "room_id": "562"
+  },
+  {
+    "element_id": 15673873,
+    "merkestreng": "BYG202-460-KAF-384",
+    "sekvens": "384",
+    "room_id": "564"
+  },
+  {
+    "element_id": 8013071,
+    "merkestreng": "BYG202-460-KAF-384",
+    "sekvens": "384",
+    "room_id": "564"
+  },
+  {
+    "element_id": 13296838,
+    "merkestreng": "BYG201-460-KAF-129",
+    "sekvens": "129",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 15676090,
+    "merkestreng": "BYG201-460-KAF-129",
+    "sekvens": "129",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 15676316,
+    "merkestreng": "BYG201-460-KAF-129",
+    "sekvens": "129",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 16176184,
+    "merkestreng": "BYG201-460-KAF-129",
+    "sekvens": "129",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 10227226,
+    "merkestreng": "BYG203-460-KAF-089",
+    "sekvens": "089",
+    "room_id": "495"
+  },
+  {
+    "element_id": 13236302,
+    "merkestreng": "BYG203-460-KAF-089",
+    "sekvens": "089",
+    "room_id": "495"
+  },
+  {
+    "element_id": 16281954,
+    "merkestreng": "BYG203-460-KAF-089",
+    "sekvens": "089",
+    "room_id": "495"
+  },
+  {
+    "element_id": 10997688,
+    "merkestreng": "BYG201-460-KAF-310",
+    "sekvens": "310",
+    "room_id": "567"
+  },
+  {
+    "element_id": 16678011,
+    "merkestreng": "BYG201-460-KAF-310",
+    "sekvens": "310",
+    "room_id": "567"
+  },
+  {
+    "element_id": 16678174,
+    "merkestreng": "BYG201-460-KAF-310",
+    "sekvens": "310",
+    "room_id": "567"
+  },
+  {
+    "element_id": 9708501,
+    "merkestreng": "BYG201-460-KAF-310",
+    "sekvens": "310",
+    "room_id": "567"
+  },
+  {
+    "element_id": 12351764,
+    "merkestreng": "BYG201-460-KAF-011",
+    "sekvens": "011",
+    "room_id": "3650"
+  },
+  {
+    "element_id": 12351767,
+    "merkestreng": "BYG201-460-KAF-011",
+    "sekvens": "011",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351769,
+    "merkestreng": "BYG201-460-KAF-011",
+    "sekvens": "011",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351771,
+    "merkestreng": "BYG201-460-KAF-011",
+    "sekvens": "011",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351773,
+    "merkestreng": "BYG201-460-KAF-011",
+    "sekvens": "011",
+    "room_id": ""
+  },
+  {
+    "element_id": 12262924,
+    "merkestreng": "BYG201-460-KAF-326",
+    "sekvens": "326",
+    "room_id": "2236"
+  },
+  {
+    "element_id": 12351754,
+    "merkestreng": "BYG201-460-KAF-326",
+    "sekvens": "326",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351756,
+    "merkestreng": "BYG201-460-KAF-326",
+    "sekvens": "326",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351758,
+    "merkestreng": "BYG201-460-KAF-326",
+    "sekvens": "326",
+    "room_id": ""
+  },
+  {
+    "element_id": 12351760,
+    "merkestreng": "BYG201-460-KAF-326",
+    "sekvens": "326",
+    "room_id": ""
+  },
+  {
+    "element_id": 12782333,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 7188755,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 7293888,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 7294217,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 7294314,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 8100708,
+    "merkestreng": "BYG202-460-KAF-230",
+    "sekvens": "230",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 7788544,
+    "merkestreng": "BYG201-460-KAF-062",
+    "sekvens": "062",
+    "room_id": "2237"
+  },
+  {
+    "element_id": 7788672,
+    "merkestreng": "BYG201-460-KAF-062",
+    "sekvens": "062",
+    "room_id": "2237"
+  },
+  {
+    "element_id": 15431238,
+    "merkestreng": "BYG201-460-KAF-063",
+    "sekvens": "063",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 7788797,
+    "merkestreng": "BYG201-460-KAF-063",
+    "sekvens": "063",
+    "room_id": "2796"
+  },
+  {
+    "element_id": 5090754,
+    "merkestreng": "BYG201-460-KAF-072",
+    "sekvens": "072",
+    "room_id": "574"
+  },
+  {
+    "element_id": 7808088,
+    "merkestreng": "BYG201-460-KAF-072",
+    "sekvens": "072",
+    "room_id": "574"
+  },
+  {
+    "element_id": 8118016,
+    "merkestreng": "P14-460-KAF-008",
+    "sekvens": "008",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 8118032,
+    "merkestreng": "P14-460-KAF-008",
+    "sekvens": "008",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 8118062,
+    "merkestreng": "P14-460-KAF-008",
+    "sekvens": "008",
+    "room_id": "4209"
+  },
+  {
+    "element_id": 15097600,
+    "merkestreng": "BYG202-460-KAF-249",
+    "sekvens": "249",
+    "room_id": "506"
+  },
+  {
+    "element_id": 8577253,
+    "merkestreng": "BYG202-460-KAF-249",
+    "sekvens": "249",
+    "room_id": "506"
+  },
+  {
+    "element_id": 7513525,
+    "merkestreng": "BYG202-460-KAF-261",
+    "sekvens": "261",
+    "room_id": "562"
+  },
+  {
+    "element_id": 9356232,
+    "merkestreng": "BYG202-460-KAF-261",
+    "sekvens": "261",
+    "room_id": "562"
+  },
+  {
+    "element_id": 9356349,
+    "merkestreng": "BYG202-460-KAF-261",
+    "sekvens": "261",
+    "room_id": "562"
+  },
+  {
+    "element_id": 17483491,
+    "merkestreng": "BYG202-460-KAF-262",
+    "sekvens": "262",
+    "room_id": "562"
+  },
+  {
+    "element_id": 17483581,
+    "merkestreng": "BYG202-460-KAF-262",
+    "sekvens": "262",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 17483715,
+    "merkestreng": "BYG202-460-KAF-262",
+    "sekvens": "262",
+    "room_id": "3850"
+  },
+  {
+    "element_id": 9356413,
+    "merkestreng": "BYG202-460-KAF-262",
+    "sekvens": "262",
+    "room_id": "562"
+  },
+  {
+    "element_id": 7913151,
+    "merkestreng": "BYG203-460-KAF-068",
+    "sekvens": "068",
+    "room_id": "1918"
+  },
+  {
+    "element_id": 9906788,
+    "merkestreng": "BYG203-460-KAF-068",
+    "sekvens": "068",
+    "room_id": "1918"
+  }
+]

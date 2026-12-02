@@ -1,11 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
-using System.Text.RegularExpressions;
-using System.Xml.Linq;
+using System.Reflection;
 
 namespace CW.Assistant.Generated;
 
@@ -91,8 +90,28 @@ internal sealed class Rule14ExceptionRule
         return isConduit && (ContainsTwentyFiveMm(typeName) || ContainsTwentyFiveMm(sizeValue));
     }
 
-    private static bool ContainsTwentyFiveMm(string? value) =>
-        Regex.IsMatch(value ?? string.Empty, @"(?<!\d)25\s*mm(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static bool ContainsTwentyFiveMm(string? value)
+    {
+        string text = value ?? string.Empty;
+        for (int index = 0; index + 1 < text.Length; index++)
+        {
+            if (text[index] != '2' || text[index + 1] != '5'
+                || (index > 0 && char.IsDigit(text[index - 1])))
+                continue;
+
+            int unitIndex = index + 2;
+            while (unitIndex < text.Length && char.IsWhiteSpace(text[unitIndex])) unitIndex++;
+            if (unitIndex + 1 >= text.Length
+                || char.ToLowerInvariant(text[unitIndex]) != 'm'
+                || char.ToLowerInvariant(text[unitIndex + 1]) != 'm')
+                continue;
+
+            int endIndex = unitIndex + 2;
+            if (endIndex == text.Length || !char.IsDigit(text[endIndex])) return true;
+        }
+
+        return false;
+    }
 }
 
 internal static class Rule14ExceptionRules
@@ -112,71 +131,110 @@ internal static class Rule14ExceptionRules
             throw new FileNotFoundException("Fant ikke arbeidsboken med Regel 14-unntak: " + workbookPath, workbookPath);
 
         using var file = File.OpenRead(workbookPath);
-        using var archive = new ZipArchive(file, ZipArchiveMode.Read);
-        XDocument workbook = ReadXml(archive, "xl/workbook.xml");
-        XDocument relationships = ReadXml(archive, "xl/_rels/workbook.xml.rels");
-        XElement? sheet = workbook.Descendants(XName.Get("sheet", MainNamespace))
-            .SingleOrDefault(element => string.Equals((string?)element.Attribute("name"), WorksheetName, StringComparison.Ordinal));
-        if (sheet is null)
-            throw new InvalidDataException("Arbeidsboken mangler arket '" + WorksheetName + "'.");
-
-        string relationshipId = (string?)sheet.Attribute(XName.Get("id", DocumentRelationshipNamespace))
-            ?? throw new InvalidDataException("Unntaksarket mangler relasjons-ID.");
-        XElement relationship = relationships.Descendants(XName.Get("Relationship", PackageRelationshipNamespace))
-            .SingleOrDefault(element => string.Equals((string?)element.Attribute("Id"), relationshipId, StringComparison.Ordinal))
-            ?? throw new InvalidDataException("Fant ikke relasjonen til unntaksarket.");
-        string target = (string?)relationship.Attribute("Target")
-            ?? throw new InvalidDataException("Relasjonen til unntaksarket mangler mål.");
-        string worksheetPath = ResolveWorksheetPath(target);
-        XDocument worksheet = ReadXml(archive, worksheetPath);
-        List<string> sharedStrings = ReadSharedStrings(archive);
-        XNamespace ns = MainNamespace;
-
-        var rules = new List<Rule14ExceptionRule>();
-        foreach (XElement row in worksheet.Descendants(ns + "row"))
+        object archive = OpenArchive(file);
+        try
         {
-            XElement? firstColumnCell = row.Elements(ns + "c")
-                .FirstOrDefault(cell => GetColumnNumber((string?)cell.Attribute("r")) == 1);
-            if (firstColumnCell is null) continue;
-            string value = ReadCellValue(firstColumnCell, ns, sharedStrings).Trim();
-            if (value.Length == 0) continue;
-            rules.Add(Rule14ExceptionRule.Parse(value));
+            object workbook = ReadXml(archive, "xl/workbook.xml");
+            object relationships = ReadXml(archive, "xl/_rels/workbook.xml.rels");
+            object? sheet = GetNamedElements(workbook, "Descendants", "sheet", MainNamespace)
+                .SingleOrDefault(element => string.Equals(
+                    GetAttributeValue(element, "name", string.Empty), WorksheetName, StringComparison.Ordinal));
+            if (sheet is null)
+                throw new InvalidDataException("Arbeidsboken mangler arket '" + WorksheetName + "'.");
+
+            string relationshipId = GetAttributeValue(sheet, "id", DocumentRelationshipNamespace)
+                ?? throw new InvalidDataException("Unntaksarket mangler relasjons-ID.");
+            object? relationship = GetNamedElements(relationships, "Descendants", "Relationship", PackageRelationshipNamespace)
+                .SingleOrDefault(element => string.Equals(
+                    GetAttributeValue(element, "Id", string.Empty), relationshipId, StringComparison.Ordinal));
+            if (relationship is null)
+                throw new InvalidDataException("Fant ikke relasjonen til unntaksarket.");
+            string target = GetAttributeValue(relationship, "Target", string.Empty)
+                ?? throw new InvalidDataException("Relasjonen til unntaksarket mangler mål.");
+
+            object worksheet = ReadXml(archive, ResolveWorksheetPath(target));
+            List<string> sharedStrings = ReadSharedStrings(archive);
+            var rules = new List<Rule14ExceptionRule>();
+            foreach (object row in GetNamedElements(worksheet, "Descendants", "row", MainNamespace))
+            {
+                object? firstColumnCell = GetNamedElements(row, "Elements", "c", MainNamespace)
+                    .FirstOrDefault(cell => GetColumnNumber(GetAttributeValue(cell, "r", string.Empty)) == 1);
+                if (firstColumnCell is null) continue;
+                string value = ReadCellValue(firstColumnCell, sharedStrings).Trim();
+                if (value.Length == 0) continue;
+                rules.Add(Rule14ExceptionRule.Parse(value));
+            }
+
+            if (rules.Count == 0)
+                throw new InvalidDataException("Unntaksarket inneholder ingen familieprefikser.");
+            if (rules.Select(rule => rule.RuleKey).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rules.Count)
+                throw new InvalidDataException("Unntaksarket inneholder dupliserte regler.");
+            return rules;
         }
-
-        if (rules.Count == 0)
-            throw new InvalidDataException("Unntaksarket inneholder ingen familieprefikser.");
-        if (rules.Select(rule => rule.RuleKey).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rules.Count)
-            throw new InvalidDataException("Unntaksarket inneholder dupliserte regler.");
-        return rules;
+        finally
+        {
+            ((IDisposable)archive).Dispose();
+        }
     }
 
-    private static XDocument ReadXml(ZipArchive archive, string path)
+    private static object OpenArchive(Stream stream)
     {
-        ZipArchiveEntry entry = archive.GetEntry(path)
+        Assembly compression = Assembly.Load("System.IO.Compression");
+        Type archiveType = compression.GetType("System.IO.Compression.ZipArchive", true)!;
+        Type modeType = compression.GetType("System.IO.Compression.ZipArchiveMode", true)!;
+        ConstructorInfo constructor = archiveType.GetConstructor(new[] { typeof(Stream), modeType, typeof(bool) })
+            ?? throw new InvalidOperationException("Fant ikke ZipArchive-konstruktøren.");
+        return constructor.Invoke(new[] { stream, Enum.Parse(modeType, "Read"), (object)false });
+    }
+
+    private static object? GetZipEntry(object archive, string path)
+    {
+        MethodInfo getEntry = archive.GetType().GetMethod("GetEntry", new[] { typeof(string) })
+            ?? throw new InvalidOperationException("Fant ikke ZipArchive.GetEntry.");
+        return getEntry.Invoke(archive, new object[] { path });
+    }
+
+    private static Stream OpenZipEntry(object entry)
+    {
+        MethodInfo open = entry.GetType().GetMethod("Open", Type.EmptyTypes)
+            ?? throw new InvalidOperationException("Fant ikke ZipArchiveEntry.Open.");
+        return (Stream)(open.Invoke(entry, null)
+            ?? throw new InvalidOperationException("ZipArchiveEntry.Open returnerte ingen strøm."));
+    }
+
+    private static object ReadXml(object archive, string path)
+    {
+        object entry = GetZipEntry(archive, path)
             ?? throw new InvalidDataException("Arbeidsboken mangler " + path + ".");
-        using Stream stream = entry.Open();
-        return XDocument.Load(stream);
+        using Stream stream = OpenZipEntry(entry);
+        Assembly xml = Assembly.Load("System.Xml.XDocument");
+        Type documentType = xml.GetType("System.Xml.Linq.XDocument", true)!;
+        MethodInfo load = documentType.GetMethod("Load", new[] { typeof(Stream) })
+            ?? throw new InvalidOperationException("Fant ikke XDocument.Load(Stream).");
+        return load.Invoke(null, new object[] { stream })
+            ?? throw new InvalidDataException("Kunne ikke lese " + path + " fra arbeidsboken.");
     }
 
-    private static List<string> ReadSharedStrings(ZipArchive archive)
+    private static List<string> ReadSharedStrings(object archive)
     {
-        ZipArchiveEntry? entry = archive.GetEntry("xl/sharedStrings.xml");
+        object? entry = GetZipEntry(archive, "xl/sharedStrings.xml");
         if (entry is null) return new List<string>();
-        XNamespace ns = MainNamespace;
-        using Stream stream = entry.Open();
-        XDocument document = XDocument.Load(stream);
-        return document.Descendants(ns + "si")
-            .Select(item => string.Concat(item.Descendants(ns + "t").Select(text => text.Value)))
+        using Stream stream = OpenZipEntry(entry);
+        object document = LoadXml(stream);
+        return GetNamedElements(document, "Descendants", "si", MainNamespace)
+            .Select(item => string.Concat(GetNamedElements(item, "Descendants", "t", MainNamespace)
+                .Select(GetValue)))
             .ToList();
     }
 
-    private static string ReadCellValue(XElement cell, XNamespace ns, List<string> sharedStrings)
+    private static string ReadCellValue(object cell, List<string> sharedStrings)
     {
-        string? type = (string?)cell.Attribute("t");
+        string? type = GetAttributeValue(cell, "t", string.Empty);
         if (string.Equals(type, "inlineStr", StringComparison.Ordinal))
-            return string.Concat(cell.Descendants(ns + "t").Select(text => text.Value));
+            return string.Concat(GetNamedElements(cell, "Descendants", "t", MainNamespace).Select(GetValue));
 
-        string? value = cell.Element(ns + "v")?.Value;
+        object? valueElement = GetNamedElement(cell, "v", MainNamespace);
+        string? value = valueElement is null ? null : GetValue(valueElement);
         if (string.Equals(type, "s", StringComparison.Ordinal))
         {
             if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int index)
@@ -185,6 +243,70 @@ internal static class Rule14ExceptionRules
             return sharedStrings[index];
         }
         return value ?? string.Empty;
+    }
+
+    private static object LoadXml(Stream stream)
+    {
+        Assembly xml = Assembly.Load("System.Xml.XDocument");
+        Type documentType = xml.GetType("System.Xml.Linq.XDocument", true)!;
+        MethodInfo load = documentType.GetMethod("Load", new[] { typeof(Stream) })
+            ?? throw new InvalidOperationException("Fant ikke XDocument.Load(Stream).");
+        return load.Invoke(null, new object[] { stream })
+            ?? throw new InvalidDataException("Kunne ikke lese XML-innhold fra arbeidsboken.");
+    }
+
+    private static IEnumerable<object> GetNamedElements(object parent, string methodName, string localName, string namespaceName)
+    {
+        Type nameType = GetXNameType();
+        MethodInfo method = parent.GetType().GetMethod(methodName, new[] { nameType })
+            ?? throw new InvalidOperationException("Fant ikke XML-metoden " + methodName + "(XName).");
+        object name = GetXName(localName, namespaceName);
+        object result = method.Invoke(parent, new[] { name })
+            ?? throw new InvalidDataException("XML-metoden " + methodName + " returnerte ikke en samling.");
+        if (result is not IEnumerable items)
+            throw new InvalidDataException("XML-metoden " + methodName + " returnerte ugyldig innhold.");
+        foreach (object? item in items)
+            if (item is not null) yield return item;
+    }
+
+    private static object? GetNamedElement(object parent, string localName, string namespaceName)
+    {
+        Type nameType = GetXNameType();
+        MethodInfo method = parent.GetType().GetMethod("Element", new[] { nameType })
+            ?? throw new InvalidOperationException("Fant ikke XML-metoden Element(XName).");
+        return method.Invoke(parent, new[] { GetXName(localName, namespaceName) });
+    }
+
+    private static string? GetAttributeValue(object element, string localName, string namespaceName)
+    {
+        Type nameType = GetXNameType();
+        MethodInfo method = element.GetType().GetMethod("Attribute", new[] { nameType })
+            ?? throw new InvalidOperationException("Fant ikke XML-metoden Attribute(XName).");
+        object? attribute = method.Invoke(element, new[] { GetXName(localName, namespaceName) });
+        return attribute is null ? null : GetValue(attribute);
+    }
+
+    private static string GetValue(object xmlObject)
+    {
+        PropertyInfo property = xmlObject.GetType().GetProperty("Value")
+            ?? throw new InvalidOperationException("Fant ikke XML-egenskapen Value.");
+        return property.GetValue(xmlObject) as string
+            ?? throw new InvalidDataException("XML-egenskapen Value inneholder ikke tekst.");
+    }
+
+    private static Type GetXNameType()
+    {
+        Assembly xml = Assembly.Load("System.Xml.XDocument");
+        return xml.GetType("System.Xml.Linq.XName", true)!;
+    }
+
+    private static object GetXName(string localName, string namespaceName)
+    {
+        Type nameType = GetXNameType();
+        MethodInfo getName = nameType.GetMethod("Get", new[] { typeof(string), typeof(string) })
+            ?? throw new InvalidOperationException("Fant ikke XName.Get(string, string).");
+        return getName.Invoke(null, new object[] { localName, namespaceName })
+            ?? throw new InvalidOperationException("XName.Get returnerte ikke et navn.");
     }
 
     private static int GetColumnNumber(string? cellReference)

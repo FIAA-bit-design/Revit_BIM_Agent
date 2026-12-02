@@ -16,25 +16,45 @@ void CheckCondition(bool condition, string message)
     if (!condition) throw new InvalidOperationException(message);
 }
 
-Check(Rule14RoomValueValidator.FindParameterIssue(0, null, null, false),
+Check(Rule14RoomValueValidator.FindParameterIssue([], false),
     "parameter mangler", "Manglende romparameter rapporteres.");
-Check(Rule14RoomValueValidator.FindParameterIssue(2, null, "A | B", false),
-    "dupliserte instansparametere (2)", "Dupliserte romparametere rapporteres.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "Integer", "1", false),
+CheckCondition(Rule14RoomValueValidator.HasRoomInformationIssue([("String", "--")], [("String", "AP.02")], false),
+    "Romavvik i ett av feltene utløser rominformasjonsvarsel.");
+CheckCondition(!Rule14RoomValueValidator.HasRoomInformationIssue([("String", "--")], [("String", "--")], true),
+    "Eksakte plassholdere er ikke romavvik når regelen krever plassholder.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "AP.02"), ("String", null)], false),
+    null, "Duplisert romparameter godtas når én har gyldig verdi.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", null), ("String", "AP.02")], false),
+    null, "Gyldig romverdi godtas uavhengig av parameterrekkefølge.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "A"), ("String", "B")], false),
+    null, "Ulike utfylte verdier er ikke i seg selv et romavvik.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("Integer", null), ("String", "AP.02")], false),
+    null, "En ugyldig duplikatparameter hindrer ikke en gyldig tekstverdi.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", null), ("String", " ")], false),
+    "ingen gyldig verdi blant 2 instansparametere: blank verdi", "Bare blanke duplikatverdier rapporteres.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "--"), ("String", " ")], false),
+    "ingen gyldig verdi blant 2 instansparametere: verdien '--' er ikke gyldig / blank verdi",
+    "Ugyldige plassholdere og blanke duplikatverdier rapporteres fortsatt.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "--"), ("String", "Rom 12")], true),
+    null, "Én eksakt plassholder er nok når parameterregelen krever den.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "Rom 12"), ("String", " ")], true),
+    "ingen gyldig verdi blant 2 instansparametere: krever nøyaktig '--'",
+    "Utfylt romtekst omgår ikke særregelen som krever plassholder.");
+Check(Rule14RoomValueValidator.FindParameterIssue([("Integer", "1")], false),
     "feil lagringstype Integer", "Ikke-tekstparameter rapporteres.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", null, false),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", null)], false),
     "blank verdi", "Tom verdi rapporteres.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "  ", false),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "  ")], false),
     "blank verdi", "Whitespace rapporteres.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", " -- ", false),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", " -- ")], false),
     "verdien '--' er ikke gyldig", "Plassholder rapporteres for vanlige elementer.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "Rom 12", false),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "Rom 12")], false),
     null, "Gyldig romtekst beholdes.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "--", true),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "--")], true),
     null, "Eksakt plassholder godtas der den kreves.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", " -- ", true),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", " -- ")], true),
     "krever nøyaktig '--'", "Plassholderkravet er eksakt.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "Rom 12", true),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "Rom 12")], true),
     "krever nøyaktig '--'", "Infoelement/trekkerør med romtekst rapporteres.");
 CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=50 mm"),
     "K5B-trekkerør på nøyaktig 50 mm bruker romverdier.");
@@ -50,11 +70,44 @@ CheckCondition(Rule14RoomValueValidator.RequiresConduitPlaceholder("K5A", "ø=11
     "50 mm-unntaket gjelder ikke andre entrepriser.");
 CheckCondition(Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ukjent størrelse"),
     "Ukjent størrelse bruker fortsatt plassholderregelen.");
+CheckCondition(Rule14RoomValueValidator.HasSizeBelow50Mm("ø=25 mm"),
+    "25 mm-trekkerør utelates uten et typenavnunntak.");
+CheckCondition(Rule14RoomValueValidator.HasSizeBelow50Mm("ø=49,99 mm"),
+    "Størrelser rett under 50 mm utelates også med desimalkomma.");
+CheckCondition(Rule14RoomValueValidator.HasSizeBelow50Mm("ø=25 mmxø=32 mm"),
+    "Fittings utelates når alle dimensjonene er under 50 mm.");
+CheckCondition(Rule14RoomValueValidator.HasSizeBelow50Mm("ø=25 mm/ø=25 mm")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("ø=25 mm/ø=50 mm"),
+    "Revit-modellens skråstrekformat for fittingdimensjoner følger samme strenge grense.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeBelow50Mm("ø=50 mmxø=25 mm")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("ø=25 mmxø=50 mm"),
+    "Reduksjonsfittings med én 50 mm-dimensjon beholdes uavhengig av rekkefølge.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeBelow50Mm("50 mm")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("ø=125 mm"),
+    "Grensen er strengt under 50 mm, ikke til og med 50 mm.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeBelow50Mm(null)
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("ukjent størrelse")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("0 mm")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("-25 mm")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("25 mmx-32 mm"),
+    "Ukjent, null og ugyldig størrelse er ikke bevis på et lite trekkerør.");
+CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=50 mmxø=25 mm"),
+    "Størrelseslesingen mister ikke en stor dimensjon før en tett x-separator.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeBelow50Mm("25 mmx63")
+    && !Rule14RoomValueValidator.HasSizeBelow50Mm("25 mmx2 in"),
+    "En ekstra dimensjon uten mm eller med annen enhet skal ikke skjules av størrelsesunntaket.");
 bool largeK5BConduitRequiresPlaceholder = Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=110 mm");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "Gjennomkjøringsspor P1", largeK5BConduitRequiresPlaceholder),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "Gjennomkjøringsspor P1")], largeK5BConduitRequiresPlaceholder),
     null, "Reell romtekst godtas for K5B-trekkerør fra 50 mm.");
-Check(Rule14RoomValueValidator.FindParameterIssue(1, "String", "--", largeK5BConduitRequiresPlaceholder),
+Check(Rule14RoomValueValidator.FindParameterIssue([("String", "--")], largeK5BConduitRequiresPlaceholder),
     "verdien '--' er ikke gyldig", "Plassholder avvises for K5B-trekkerør fra 50 mm.");
+CheckCondition(Rule14RoomValueValidator.HasSizeAtLeast50Mm("ø=50 mm/ø=50 mm")
+    && Rule14RoomValueValidator.HasSizeAtLeast50Mm("ø=25 mm/ø=110 mm")
+    && !Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=50 mm/ø=50 mm"),
+    "Fittingstørrelser fra 50 mm krever romtekst, også reduksjoner.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeAtLeast50Mm("50 mm/25 in")
+    && !Rule14RoomValueValidator.HasSizeAtLeast50Mm("50 mm/-25 mm"),
+    "Ugyldige eller blandede enheter autoriserer ikke rompolicy fra 50 mm.");
 
 Rule14ExceptionRule slokkeRule = Rule14ExceptionRule.Parse("Alle familier som begynner med Slokke");
 Check(slokkeRule.FamilyPrefix, "Slokke", "Familieprefikset leses fra unntaksregelen.");
@@ -103,6 +156,10 @@ CheckCondition(!conduitRule.MatchesElement("Annet", false, false, "25 mm utstyr"
     "25 mm-regelen gjelder bare Conduit.");
 CheckCondition(!conduitRule.MatchesElement("Annet", true, false, "125 mm K5B", "ø=125 mm"),
     "25 mm-regelen matcher ikke 125 mm.");
+CheckCondition(!conduitRule.MatchesElement("Annet", true, false, "25 mm1", null),
+    "25 mm-regelen krever en tallgrense etter enheten.");
+CheckCondition(!Rule14RoomValueValidator.HasSizeBelow50Mm("25 mmxø=50 mm"),
+    "Den direkte størrelseslesingen beholder 50 mm-grensen etter en x-dimensjon.");
 try
 {
     Rule14ExceptionRule.Parse("Slokke-familier");
@@ -117,6 +174,59 @@ string tempDirectory = Path.Combine(Path.GetTempPath(), "Rule14Exceptions_" + Gu
 Directory.CreateDirectory(tempDirectory);
 try
 {
+    string reportDirectory = Path.Combine(tempDirectory, "reports");
+    Directory.CreateDirectory(reportDirectory);
+    string olderReport = Path.Combine(reportDirectory, "Mangler_rominformasjon 20261119_092839_326.xlsx");
+    string previousReport = Path.Combine(reportDirectory, "Mangler_rominformasjon 20261120_074452_730.xlsx");
+    string malformedReport = Path.Combine(reportDirectory, "Mangler_rominformasjon old.xlsx");
+    string unrelatedReport = Path.Combine(reportDirectory, "Other_report.xlsx");
+    File.WriteAllText(olderReport, "older");
+    File.WriteAllText(previousReport, "previous");
+    File.WriteAllText(malformedReport, "malformed");
+    File.WriteAllText(unrelatedReport, "unrelated");
+    Check(Rule14ReportFileManager.DeleteMostRecentReport(reportDirectory), previousReport,
+        "Bare den nyeste tidsstemplede Regel 14-rapporten slettes.");
+    CheckCondition(File.Exists(olderReport) && File.Exists(malformedReport) && File.Exists(unrelatedReport),
+        "Eldre rapporter, ugyldige filnavn og andre filer bevares.");
+
+    string retriedReport = Path.Combine(reportDirectory, "retry-report.xlsx");
+    int writeAttempts = 0;
+    int actualAttempts = Rule14ReportFileManager.WriteReportWithRetry(retriedReport, path =>
+    {
+        writeAttempts++;
+        if (writeAttempts < 3)
+        {
+            File.WriteAllText(path, "incomplete");
+            throw new IOException("Midlertidig skrivefeil.");
+        }
+        File.WriteAllText(path, "complete");
+    }, CancellationToken.None);
+    Check(actualAttempts.ToString(), "3", "Rapportskriving prøves på nytt maksimalt tre ganger.");
+    Check(File.ReadAllText(retriedReport), "complete", "Rapporten flyttes først etter vellykket skriving.");
+    Check(Directory.GetFiles(reportDirectory, "retry-report.xlsx.*.tmp").Length.ToString(), "0",
+        "Midlertidige rapportfiler fjernes etter vellykket retry.");
+
+    string failedReport = Path.Combine(reportDirectory, "failed-report.xlsx");
+    int failedAttempts = 0;
+    try
+    {
+        Rule14ReportFileManager.WriteReportWithRetry(failedReport, path =>
+        {
+            failedAttempts++;
+            File.WriteAllText(path, "incomplete");
+            throw new IOException("Vedvarende skrivefeil.");
+        }, CancellationToken.None);
+        throw new InvalidOperationException("Vedvarende skrivefeil skulle vært rapportert.");
+    }
+    catch (IOException exception) when (exception.Message.Contains("etter 3 forsøk", StringComparison.Ordinal))
+    {
+        checks++;
+    }
+    Check(failedAttempts.ToString(), "3", "Vedvarende I/O-feil stopper etter tre forsøk.");
+    CheckCondition(!File.Exists(failedReport)
+        && Directory.GetFiles(reportDirectory, "failed-report.xlsx.*.tmp").Length == 0,
+        "Mislykket rapportskriving etterlater ingen delvis rapport eller midlertidig fil.");
+
     Check(Rule14ExceptionRules.GetWorkbookPath(tempDirectory),
         Path.Combine(tempDirectory, "config", "Mangler_rominformasjon.xlsx"),
         "Rule 14 henter kildearbeidsboken fra config-mappen.");

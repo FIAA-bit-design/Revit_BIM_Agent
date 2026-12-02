@@ -18,11 +18,11 @@ Separat viewverktøy for Revit 2026. Navnet er historisk; verktøyet er ikke Reg
 
 ## Implementasjonsstatus
 
-[Rule12RunnerCommand](Rule12RunnerCommand.cs) bruker nå [kørutinen](../CSharpRules/DrofusRouteQueueRunner.cs) for registrering og samlet viewskjuling. Standardhandlingen er `RegisterSelection`, som ikke starter noen Revit-transaksjon. Nye markeringer krever ikke omskriving av C#-kilde eller egne engangsskript.
+[Rule12RunnerCommand](Rule12RunnerCommand.cs) bruker [kørutinen](../CSharpRules/DrofusRouteQueueRunner.cs) for køregistrering, forhåndsvisning og samlet viewskjuling. Per nå er bare `RegisterSelection`, `PreviewBatch` og `ApplyBatch` konsistent tillatt av argumentvalideringen, runner-kommandoen og kørutinen. `ApplyBatch` krever `PreviewOnly=false`.
 
-Den eldre [merkebaserte algoritmen](../CSharpRules/Rule12HideDuplicateCableTrays.cs) finnes fortsatt, men runneren tilbyr den bare som `LegacyPreview` (alltid lesende). Den er ikke en faglig godkjenning av strekktilhørighet og brukes ikke ved samlet utføring.
+Andre action-navn er ikke en støttet kjøreflate nå: `LegacyPreview` og `FillFittingRoomText` er ikke rutet av gjeldende kommando, og flere action-navn som kommandoen godtar er ikke implementert i kørutinen. Ikke bruk dem før argumentvalidering, kommando, kørutine og tester er samordnet. Den eldre [merkebaserte algoritmen](../CSharpRules/Rule12HideDuplicateCableTrays.cs) finnes fortsatt, men er ikke tilgjengelig gjennom gjeldende runner.
 
-Avgrensede viewhandlinger utfører bare skjuling, ikke utfylling. Manglende merke og sekvensnummer er fortsatt uløste avvik, også på skjulte segmenter. At koblingene er lagret, betyr ikke at kompletthetskravet er oppfylt. Konkrete grupper, representanter og segment-ID-er dokumenteres i registeret og Excel-listen nedenfor, ikke som parallelle oppslag i denne README-en.
+Avgrensede viewhandlinger utfører bare skjuling, ikke utfylling. Manglende merke og sekvensnummer er fortsatt uløste avvik, også på skjulte segmenter. At koblingene er lagret, betyr ikke at kompletthetskravet er oppfylt. Konkrete grupper, representanter og segment-ID-er dokumenteres i registeret og Excel-listen nedenfor, ikke som parallelle oppslag i denne README-en. Agentarbeidsflytene for etter-synk og rominformasjon nedenfor beskriver fagregler, men er ikke i seg selv bevis på at en tilsvarende runner-action er tilgjengelig.
 
 ## Filoppsett og hva som er nødvendig
 
@@ -33,10 +33,12 @@ Rule12Runner er et valgfritt, separat viewverktøy; det er ikke en kjørbar Rege
 | [Rule12Runner.csproj](./Rule12Runner.csproj), [Rule12RunnerCommand.cs](./Rule12RunnerCommand.cs), [Rule12RunnerArgs.cs](./Rule12RunnerArgs.cs), [GlobalUsings.cs](./GlobalUsings.cs), [Configurations.targets](./Configurations.targets), [nuget.config](./nuget.config) | Bygging og Assistant/Revit-inngang | Prosjektet begrenser kjøring til BAS-modellen og `KS Kablebro dRofus`. |
 | [DrofusRouteQueueRunner.cs](../CSharpRules/DrofusRouteQueueRunner.cs), [DrofusRouteQueueStore.cs](../CSharpRules/DrofusRouteQueueStore.cs), [DrofusRouteQueueReport.cs](../CSharpRules/DrofusRouteQueueReport.cs), [ExcelListReportWriter.cs](../CSharpRules/ExcelListReportWriter.cs) | Køregistrering, forhåndsvisning, viewskjuling og Excel-rapport | Kildekodene ligger under `CSharpRules/`, men er eksplisitt inkludert i runner-prosjektet. `ExcelListReportWriter.cs` er en delt rapporthjelper. |
 | [DrofusConfirmedRoutes.tsv](../config/DrofusConfirmedRoutes.tsv) | `PreviewBatch` og `ApplyBatch`, og senere berikelse basert på brukerbekreftede grupper | Autoritativt medlemsregister. Bevar det. |
-| [DrofusRouteQueue.json](../config/DrofusRouteQueue.json) | Fortsettelse av registrerte grupper mellom kjøringer | Vedvarende operativ kø; ikke slett eller regenerer for opprydding. Opprettes først ved registrering. `.lock` er en runtime-låsefil, ikke kødata. |
+| [DrofusRouteQueueFBU_BAS.json](../config/DrofusRouteQueueFBU_BAS.json) | Fortsettelse av registrerte grupper mellom kjøringer | Vedvarende operativ kø som brukes av gjeldende BAS-kjøring; ikke slett eller regenerer for opprydding. Opprettes først ved registrering. `.lock` er en runtime-låsefil, ikke kødata. |
 | [Rule12Runner.Tests](../Rule12Runner.Tests) | Tester av kølagring, representantvalg og Excel-rapport | Ligger gruppert med runneren i [Revit_BIM_Agent.sln](../Revit_BIM_Agent.sln); kjører uten Revit-modell. |
-| [Rule12HideDuplicateCableTrays.cs](../CSharpRules/Rule12HideDuplicateCableTrays.cs) og `LegacyPreview`-argumentet | Bare den eldre, lesende forhåndsvisningen | Valgfritt for den nye køflyten, men beholdes så lenge `LegacyPreview` fortsatt eksponeres. Hvis den avvikles senere, fjernes både handlingen, dispatchen og prosjektinkluderingen samlet. |
+| [Rule12HideDuplicateCableTrays.cs](../CSharpRules/Rule12HideDuplicateCableTrays.cs) | Den eldre, merkebaserte forhåndsvisningen | Kildekoden finnes, men gjeldende runner dispatcher ikke `LegacyPreview`. Ikke bruk den som grunnlag for samlet utføring eller strekktilhørighet. |
 | `logs/reports/BAS strekk ko …` | Historikk og revisjonsspor fra kjøringer | Rapporter overskrives eller slettes ikke som del av kildekodeopprydding. |
+| `logs/reports/BAS_Merkestreng_*.tsv` | Endringslogger (gammel/ny `FOB_Merkestreng`) for rettinger mot fasiten | Brukes til tilbakeføring; ikke slett. |
+| [drofus_segments.json](../config/drofus_segments.json) | Manuelt definerte segmenter/koblinger (element, merkestreng, rom) | Slett eller erstatt aldri uten at det først er laget en tidsstemplet backup i `config/backup/`. Det samme gjelder alle filer som definerer manuelle koblinger, inkludert køfilen. |
 
 Prosjektet er gruppert i solution-folderen `Rule12Runner` sammen med [testprosjektet](../Rule12Runner.Tests/Rule12Runner.Tests.csproj). Kildekoden er fortsatt lenket fra `CSharpRules/`; fysisk flytting er ikke nødvendig for bygging og ville endret flere prosjektstier uten å gi ny funksjonalitet.
 
@@ -61,11 +63,10 @@ Aktiver `KS Kablebro dRofus` i BAS og marker ett strekk om gangen. Kjør den lok
 | `RegisterSelection` (standard) | `true` | Leser bare dagens markering, lagrer en ny gruppe og lager Excel. Ingen skjuling eller parameterendring. |
 | `PreviewBatch` | `true` | Kontrollerer alle ventende/blokkerte grupper mot ferske modelldata. Endrer bare køstatus og rapportfiler. |
 | `ApplyBatch` | **`false` uttrykkelig** | Kontrollerer og skjuler ekstrasegmentene gruppevis i samme kjøring. Krever ingen ny markering. |
-| `LegacyPreview` | alltid lesende | Viser den gamle merkebaserte algoritmens forslag; utfører ikke køen. |
 
 `ViewName` skal fortsatt være `KS Kablebro dRofus`. Argumentene finnes i [Rule12RunnerArgs](Rule12RunnerArgs.cs). Via Assistant sitt lokale prosjektverktøy brukes `Rule12Runner\Rule12Runner.csproj` med eksempelvis `{"Action":"RegisterSelection","PreviewOnly":true}`. Dette er prosjektkjøring, ikke publisering eller oppdatering av en tidligere installert/serverpublisert utgave.
 
-Registreringene lagres varig i `config\DrofusRouteQueue.json` (opprettes ved første registrering), separat fra allerede utførte koblinger. Hver kjøring lager en tidsstemplet, samlet kørapport `logs\reports\BAS strekk ko <tid>.xlsx` og kjørelogg med samme prefiks. Excel inneholder status og én rad per segment på tvers av alle køgrupper. Excel-rapportene overskrives ikke; manuelle notater i en tidligere rapport bevares i den filen, men overføres ikke automatisk til en ny kørapport.
+Registreringene lagres varig i `config\DrofusRouteQueueFBU_BAS.json` (opprettes ved første registrering), separat fra allerede utførte koblinger. Hver kjøring lager en tidsstemplet, samlet kørapport `logs\reports\BAS strekk ko <tid>.xlsx` og kjørelogg med samme prefiks. Excel inneholder status og én rad per segment på tvers av alle køgrupper. Excel-rapportene overskrives ikke; manuelle notater i en tidligere rapport bevares i den filen, men overføres ikke automatisk til en ny kørapport.
 
 - `Pending`: registrert og venter på utføring.
 - `Blocked`: modelldata, identitet, omfang eller synlighet avviker; årsaken står i rapporten. Ingen skjuling av denne gruppen. Andre gyldige grupper kan fortsatt utføres.
@@ -102,7 +103,7 @@ Excel viser **registreringstidspunktets** merke/sekvens/romnummer, ikke live-dat
 
 ### Romnavn og romnummer for kabelbrobend og kryss
 
-`FillFittingRoomText` er en egen handling i Rule12Runner 0.0.6. Bruk `{"Action":"FillFittingRoomText","PreviewOnly":true}` for lesende forhåndsvisning og `PreviewOnly=false` for uttrykkelig bestilt utføring. Handlingen omfatter BAS K5B-bend/kryss og T-stykker, også skjulte, uavhengig av aktivt view og markering. `ViewName` beholder standardverdien; ingen view endres. Valgfri `TargetUniqueIds` avgrenser mål til en liste med UniqueId-er skilt med komma, semikolon eller linjeskift. Duplikater, angitt liste uten ID-er, manglende element eller feil kategori/entreprise/deltype stopper kjøringen før skriving. Uten avgrensning behandles alle støttede fittings; bruk et eksplisitt utvalg ved bestilling for konkrete elementer.
+Reglene nedenfor beskriver den godkjente agentarbeidsflyten for rominformasjon på BAS K5B-bend/kryss og T-stykker. `FillFittingRoomText` er ikke tilgjengelig gjennom gjeldende `Rule12RunnerCommand`: argumentmodellen lister fortsatt handlingen, men kommandoen sender alle handlinger til køkørutinen, som ikke godtar den. Ikke start handlingen eller rapporter den som utført før dispatcher, argumentvalidering og implementasjon er samordnet. Når den blir eksponert igjen, skal forhåndsvisning og eventuell utføring følge reglene nedenfor; `TargetUniqueIds` skal avgrense konkrete mål når bestillingen gjelder bestemte fittings.
 
 Strømskinner identifisert ved `Strømskinne` i familie- eller typenavn (skiftleiefritt) utelates før romtekstplanlegging og som kilde. De rapporteres separat på fanen `Unntak` med status `EXCLUDED`, ikke som blokkerte restavvik eller kontrollerte kabelbrobend/kryss. Dette gjelder også de åtte brukerbekreftede strømskinnebendene i LPE161: 16683440, 16683442, 16707932, 16707974, 16707976, 16708016, 16708019 og 16708020. Identifikasjonen er navnebasert, ikke en hardkodet ID-liste i kjøringen. Unntaket gjelder denne dRofus-romteksthandlingen, ikke generell fritakelse fra andre parameterkrav.
 

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
@@ -13,15 +14,14 @@ namespace CW.Assistant.Generated
 {
     internal sealed class GeneratedAction
     {
-        private const string ScriptVersion = "0.0.3";
+        private const string ScriptVersion = "0.0.7";
         private const string LogPath = @"D:\Revit\Python\Revit_BIM_Agent\logs\history\Rule06_CleanMekConnectionPoints.log";
-        private const string Marker = "--";
-        private static readonly HashSet<string> TargetFamilyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        private const string Marker = "";
+        private static readonly string[] ServiceFrequencyFamilyMarkers =
         {
-            "koblingspunkt el",
-            "koblingspunkt automatikk",
-            "servicebryter",
-            "frekvensomformer"
+            "Servicebryter",
+            "Frekvensomformer",
+            "Frekvensbryter"
         };
 
         private sealed class WorksetCheckoutDialogHandler
@@ -82,8 +82,9 @@ namespace CW.Assistant.Generated
             }
         }
 
-        public string Execute(UIApplication uiApplication, Document? activeDocument)
+        public string Execute(UIApplication uiApplication, Document? activeDocument, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (activeDocument is null)
             {
                 return "FEIL: Ingen aktiv Revit-modell. Regel 6 stoppet før elementlesing.";
@@ -102,7 +103,8 @@ namespace CW.Assistant.Generated
                     .WhereElementIsNotElementType()
                     .OfType<FamilyInstance>())
                 {
-                    if (TargetFamilyNames.Contains(GetFamilyName(instance)))
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (IsTargetFamilyName(GetFamilyName(instance)))
                     {
                         targets[instance.Id.Value] = instance;
                     }
@@ -112,6 +114,7 @@ namespace CW.Assistant.Generated
             var writes = new List<PendingWrite>();
             int withCircuitNumber = 0;
             int withoutCircuitNumber = 0;
+            int serviceFrequencyTargets = 0;
             int updatedConnected = 0;
             int updatedBelongsTo = 0;
             int updatedBuildingSystems = 0;
@@ -124,13 +127,25 @@ namespace CW.Assistant.Generated
 
             foreach (FamilyInstance instance in targets.Values.OrderBy(item => item.Id.Value))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 string familyName = GetFamilyName(instance);
+                if (IsServiceFrequencyFamilyName(familyName))
+                {
+                    serviceFrequencyTargets++;
+                    AddWrite(instance, "FOB_TilhorerObjekt", string.Empty, writes, log,
+                        ref missingParameters, ref invalidParameters, ref readOnlyParameters, ref setFailures,
+                        trimCurrent: false);
+                    AddKeepRjbSegments(instance, "PGF_RIE_Bygg_VVSsystemer", writes, log,
+                        ref missingParameters, ref invalidParameters, ref readOnlyParameters);
+                    continue;
+                }
+
                 string circuitNumber = GetParameterText(instance, "Circuit Number", log, ref missingParameters, ref invalidParameters);
                 string mcCircuitNumber = GetParameterText(instance, "MC Circuit Number", log, ref missingParameters, ref invalidParameters);
                 string panelName = GetParameterText(instance, "Panel", log, ref missingParameters, ref invalidParameters);
                 bool hasCircuitNumber = !string.IsNullOrWhiteSpace(circuitNumber);
-                string connectedValue = hasCircuitNumber ? panelName + "-" + mcCircuitNumber : Marker;
-                string belongsToValue = hasCircuitNumber ? panelName : Marker;
+                string connectedValue = hasCircuitNumber ? panelName + "-" + mcCircuitNumber : "--";
+                string belongsToValue = Marker;
 
                 if (hasCircuitNumber) withCircuitNumber++;
                 else withoutCircuitNumber++;
@@ -139,8 +154,8 @@ namespace CW.Assistant.Generated
                     ref missingParameters, ref invalidParameters, ref readOnlyParameters, ref setFailures);
                 AddWrite(instance, "FOB_TilhorerObjekt", belongsToValue, writes, log,
                     ref missingParameters, ref invalidParameters, ref readOnlyParameters, ref setFailures);
-                AddMarkerIfDifferent(instance, "PGF_RIE_Bygg_VVSsystemer", writes, log,
-                    ref missingParameters, ref invalidParameters, ref readOnlyParameters, ref setFailures);
+                AddKeepRjbSegments(instance, "PGF_RIE_Bygg_VVSsystemer", writes, log,
+                    ref missingParameters, ref invalidParameters, ref readOnlyParameters);
 
                 if (IsPhysicalMarkExempt(familyName))
                 {
@@ -168,43 +183,59 @@ namespace CW.Assistant.Generated
                             return SaveAndReturn(log, "Regel 6 v" + ScriptVersion + ": transaksjonen startet ikke; ingen endringer utført.");
                         }
 
-                        foreach (PendingWrite write in writes)
+                        try
                         {
-                            try
+                            foreach (PendingWrite write in writes)
                             {
-                                if (write.Parameter.Set(write.Value))
+                                cancellationToken.ThrowIfCancellationRequested();
+                                try
                                 {
-                                    switch (write.ParameterName)
+                                    if (write.Parameter.Set(write.Value))
                                     {
-                                        case "PGF_RIE_Tilkoblet": updatedConnected++; break;
-                                        case "FOB_TilhorerObjekt": updatedBelongsTo++; break;
-                                        case "PGF_RIE_Bygg_VVSsystemer": updatedBuildingSystems++; break;
-                                        case "FOB_FysiskMerke": updatedPhysicalMark++; break;
+                                        switch (write.ParameterName)
+                                        {
+                                            case "PGF_RIE_Tilkoblet": updatedConnected++; break;
+                                            case "FOB_TilhorerObjekt": updatedBelongsTo++; break;
+                                            case "PGF_RIE_Bygg_VVSsystemer": updatedBuildingSystems++; break;
+                                            case "FOB_FysiskMerke": updatedPhysicalMark++; break;
+                                        }
+                                        log.Add(string.Format(CultureInfo.InvariantCulture, "OPPDATERT ElementId {0}: {1}='{2}'.", write.Element.Id.Value, write.ParameterName, write.Value));
                                     }
-                                    log.Add(string.Format(CultureInfo.InvariantCulture, "OPPDATERT ElementId {0}: {1}='{2}'.", write.Element.Id.Value, write.ParameterName, write.Value));
+                                    else
+                                    {
+                                        setFailures++;
+                                        log.Add(string.Format(CultureInfo.InvariantCulture, "SKRIVEFEIL ElementId {0}: Parameter.Set returnerte false for {1}.", write.Element.Id.Value, write.ParameterName));
+                                    }
                                 }
-                                else
+                                catch (Exception exception)
                                 {
                                     setFailures++;
-                                    log.Add(string.Format(CultureInfo.InvariantCulture, "SKRIVEFEIL ElementId {0}: Parameter.Set returnerte false for {1}.", write.Element.Id.Value, write.ParameterName));
+                                    log.Add(string.Format(CultureInfo.InvariantCulture, "SKRIVEFEIL ElementId {0}: {1}: {2}.", write.Element.Id.Value, write.ParameterName, exception.Message));
                                 }
                             }
-                            catch (Exception exception)
+
+                            TransactionStatus commitStatus = transaction.Commit();
+                            if (commitStatus != TransactionStatus.Committed)
                             {
-                                setFailures++;
-                                log.Add(string.Format(CultureInfo.InvariantCulture, "SKRIVEFEIL ElementId {0}: {1}: {2}.", write.Element.Id.Value, write.ParameterName, exception.Message));
+                                if (transaction.GetStatus() == TransactionStatus.Started)
+                                {
+                                    transaction.RollBack();
+                                }
+                                log.Add("TRANSAKSJONSFEIL: commit-status " + commitStatus + ".");
+                                return SaveAndReturn(log, "Regel 6 v" + ScriptVersion + ": transaksjonen ble ikke committed (" + commitStatus + ").");
                             }
                         }
-
-                        TransactionStatus commitStatus = transaction.Commit();
-                        if (commitStatus != TransactionStatus.Committed)
+                        catch (OperationCanceledException)
                         {
                             if (transaction.GetStatus() == TransactionStatus.Started)
                             {
-                                transaction.RollBack();
+                                TransactionStatus rollbackStatus = transaction.RollBack();
+                                if (rollbackStatus != TransactionStatus.RolledBack)
+                                {
+                                    log.Add("TRANSAKSJONSFEIL: avbrudd ga rollback-status " + rollbackStatus + ".");
+                                }
                             }
-                            log.Add("TRANSAKSJONSFEIL: commit-status " + commitStatus + ".");
-                            return SaveAndReturn(log, "Regel 6 v" + ScriptVersion + ": transaksjonen ble ikke committed (" + commitStatus + ").");
+                            throw;
                         }
                     }
                 }
@@ -213,11 +244,12 @@ namespace CW.Assistant.Generated
 
             string summary = string.Format(
                 CultureInfo.InvariantCulture,
-                "Regel 6 v{0}: behandlet {1}; med Circuit Number {2}; uten Circuit Number {3}; oppdatert PGF_RIE_Tilkoblet {4}; FOB_TilhorerObjekt {5}; PGF_RIE_Bygg_VVSsystemer {6}; FOB_FysiskMerke {7}; fysisk merke unntatt {8}; manglende parametere {9}; feil lagringstype/duplikat {10}; skrivebeskyttede {11}; skrivefeil {12}.",
+                "Regel 6 v{0}: behandlet {1}; med Circuit Number {2}; uten Circuit Number {3}; service-/frekvensfamilier {4}; oppdatert PGF_RIE_Tilkoblet {5}; FOB_TilhorerObjekt {6}; PGF_RIE_Bygg_VVSsystemer {7}; FOB_FysiskMerke {8}; fysisk merke unntatt {9}; manglende parametere {10}; feil lagringstype/duplikat {11}; skrivebeskyttede {12}; skrivefeil {13}.",
                 ScriptVersion,
                 targets.Count,
                 withCircuitNumber,
                 withoutCircuitNumber,
+                serviceFrequencyTargets,
                 updatedConnected,
                 updatedBelongsTo,
                 updatedBuildingSystems,
@@ -229,6 +261,59 @@ namespace CW.Assistant.Generated
                 setFailures);
             log.Insert(1, summary);
             return SaveAndReturn(log, summary);
+        }
+
+        private static bool IsTargetFamilyName(string familyName)
+        {
+            return familyName.StartsWith("Koblingspunkt", StringComparison.OrdinalIgnoreCase)
+                || IsServiceFrequencyFamilyName(familyName);
+        }
+
+        private static bool IsServiceFrequencyFamilyName(string familyName)
+        {
+            return ServiceFrequencyFamilyMarkers.Any(marker =>
+                familyName.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        private static void AddKeepRjbSegments(
+            FamilyInstance element,
+            string parameterName,
+            List<PendingWrite> writes,
+            List<string> log,
+            ref int missing,
+            ref int invalid,
+            ref int readOnly)
+        {
+            if (!TryGetSingleInstanceParameter(element, parameterName, out Parameter? parameter, out string issue)
+                || parameter is null)
+            {
+                missing++;
+                log.Add(FormatIssue(element.Id.Value, parameterName, issue));
+                return;
+            }
+            if (parameter.StorageType != StorageType.String)
+            {
+                invalid++;
+                log.Add(FormatIssue(element.Id.Value, parameterName, "parameteren har ikke lagringstypen String"));
+                return;
+            }
+
+            string current = parameter.AsString() ?? string.Empty;
+            string target = string.Join("; ", current.Split(';')
+                .Select(part => part.Trim())
+                .Where(part => part.IndexOf("RJB", StringComparison.OrdinalIgnoreCase) >= 0));
+            if (string.Equals(current, target, StringComparison.Ordinal))
+            {
+                return;
+            }
+            if (parameter.IsReadOnly)
+            {
+                readOnly++;
+                log.Add(FormatIssue(element.Id.Value, parameterName, "parameteren er skrivebeskyttet"));
+                return;
+            }
+
+            writes.Add(new PendingWrite(element, parameter, parameterName, target));
         }
 
         private static void AddMarkerIfDifferent(
@@ -253,7 +338,8 @@ namespace CW.Assistant.Generated
             ref int missing,
             ref int invalid,
             ref int readOnly,
-            ref int setFailures)
+            ref int setFailures,
+            bool trimCurrent = true)
         {
             if (!TryGetSingleInstanceParameter(element, parameterName, out Parameter? parameter, out string issue)
                 || parameter is null)
@@ -269,7 +355,11 @@ namespace CW.Assistant.Generated
                 return;
             }
 
-            string current = (parameter.AsString() ?? string.Empty).Trim();
+            string current = parameter.AsString() ?? string.Empty;
+            if (trimCurrent)
+            {
+                current = current.Trim();
+            }
             if (string.Equals(current, value, StringComparison.Ordinal))
             {
                 return;

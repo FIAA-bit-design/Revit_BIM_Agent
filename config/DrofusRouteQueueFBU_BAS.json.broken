@@ -1,0 +1,214 @@
+{
+  "ViewUniqueId": "5e8f81e4-fcff-4378-8a08-70d893e9ab6c-0110f8e2",
+  "ModelPath": "Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt",
+  "Schema": 1,
+  "Routes": [
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6876154+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-10227355",
+      "RepresentativeUniqueId": "826f95e9-696b-4e03-8d42-646adf32ede0-009c0e9b"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6885683+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-10980188",
+      "RepresentativeUniqueId": "40a1d429-7fcb-4f0d-8e19-7971adc990b5-00a78b5c"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6887858+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-11208647",
+      "RepresentativeUniqueId": "5e051539-a3af-4622-8d97-fe023a01d872-00ab07c7"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6890127+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-11226330",
+      "RepresentativeUniqueId": "94efd9e4-d480-4349-832d-c2ef7cc26dde-00ab4cda"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6892859+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-11226629",
+      "RepresentativeUniqueId": "94efd9e4-d480-4349-832d-c2ef7cc26dde-00ab4e05"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6897358+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-12264136",
+      "RepresentativeUniqueId": "a602c242-146b-47cf-93d1-b8052ca793fb-00bb22c8"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6901615+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-12264596",
+      "RepresentativeUniqueId": "a602c242-146b-47cf-93d1-b8052ca793fb-00bb2494"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6906259+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-12265369",
+      "RepresentativeUniqueId": "a602c242-146b-47cf-93d1-b8052ca793fb-00bb2799"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6912461+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-13562661",
+      "RepresentativeUniqueId": "9d97dabc-13c0-4b7a-84de-8f37b4b68345-00ceef71"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6919657+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-16176184",
+      "RepresentativeUniqueId": "4ac2ac7e-3dfc-4f0b-a769-9b25f15c5586-00f6d438"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.6925981+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-16281954",
+      "RepresentativeUniqueId": "ce1980d2-d4d0-4b2f-a31c-bddcfa1b8223-00f87162"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7012807+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-16678174",
+      "RepresentativeUniqueId": "cdd457a8-f0e4-4606-9746-4a8bf2720ab6-00fe7d1e"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7019971+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-300-C3S02",
+      "RepresentativeUniqueId": "5f883497-5a39-4b7c-b120-6b279b0b6c8e-00bb31fa"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7027064+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-600-C3S02",
+      "RepresentativeUniqueId": "3de28406-8391-46ef-a35b-32becf36f03e-00bb1e0c"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7034033+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-7293888",
+      "RepresentativeUniqueId": "b5f1e081-d2e1-4cf0-aa45-eddfa811166a-006f4bc0"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7042343+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-7788672",
+      "RepresentativeUniqueId": "a8bbcf38-e0eb-42e8-bb3c-2ead6cb6fcfa-0076d880"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7051549+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-7788797",
+      "RepresentativeUniqueId": "a8bbcf38-e0eb-42e8-bb3c-2ead6cb6fcfa-0076d8fd"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7061344+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-7808088",
+      "RepresentativeUniqueId": "d9591674-d193-4774-b266-166e555fee1c-00772458"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.707659+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-8118032",
+      "RepresentativeUniqueId": "9a5c8b06-345a-4e39-bd03-252ff189fd84-007bdf10"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7088296+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-8577253",
+      "RepresentativeUniqueId": "a67473b7-99c9-4bc3-ad96-6d1518c05e9e-0082e0e5"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7099994+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-9356349",
+      "RepresentativeUniqueId": "55ec083c-7f8f-44f9-940c-a3375ca937f7-008ec43d"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7115563+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-9356413",
+      "RepresentativeUniqueId": "55ec083c-7f8f-44f9-940c-a3375ca937f7-008ec47d"
+    },
+    {
+      "Detail": "",
+      "RegisteredAt": "2026-11-23T15:16:59.7126759+01:00",
+      "SelectionReason": "",
+      "Members": [],
+      "Status": "Pending",
+      "Route": "BAS-9906788",
+      "RepresentativeUniqueId": "18fa763f-02ee-4055-a811-c0110f396833-00972a64"
+    }
+  ]
+}
