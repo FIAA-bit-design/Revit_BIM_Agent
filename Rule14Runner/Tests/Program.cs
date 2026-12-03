@@ -59,7 +59,7 @@ Check(Rule14RoomValueValidator.FindParameterIssue([("String", "Rom 12")], true),
 CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=50 mm"),
     "K5B-trekkerør på nøyaktig 50 mm bruker romverdier.");
 CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "ø=110 mm"),
-    "K5B-trekkerør over 50 mm bruker romverdier.");
+    "K5B-trekkerør på minst 50 mm bruker romverdier.");
 CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "Ø=125mm"),
     "Størrelseslesingen er skiftleifri og godtar tett mm-format.");
 CheckCondition(!Rule14RoomValueValidator.RequiresConduitPlaceholder("K5B", "50,5 mm"),

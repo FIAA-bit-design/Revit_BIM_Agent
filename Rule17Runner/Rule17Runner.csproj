@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ExtensionId>Rule17Runner</ExtensionId>
+    <Authors>AEC AB</Authors>
+    <Version>0.0.1</Version>
+    <Title>Rule17Runner</Title>
+    <Description>Rule 17 actions for K5B conduit runs and fittings, including room information, route registration, issue coloring, and occurrence ID reset.</Description>
+    <PackageTags>Revit;Assistant;Automation</PackageTags>
+    <MainRevitVersion>2026</MainRevitVersion>
+    <LangVersion>12</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>$(ExtensionId).2026.$(Version)</AssemblyName>
+    <PackageId>$(ExtensionId).2026</PackageId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Revit_All_Main_Versions_API_x64" Version="2026.0.0" PrivateAssets="all" IncludeAssets="compile" />
+    <PackageReference Include="CW.Assistant.Extensions.Revit.2026" Version="26.*" PrivateAssets="all" IncludeAssets="compile" />
+    <Compile Include="../CSharpRules/Rule17FillConduitFittingRoomInformation.cs" Link="Rule17FillConduitFittingRoomInformation.cs" />
+    <Compile Include="../CSharpRules/Rule17ResetUnlistedConduitOccurrenceIds.cs" Link="Rule17ResetUnlistedConduitOccurrenceIds.cs" />
+    <Compile Include="../CSharpRules/Rule17RegisterConduitRun.cs" Link="Rule17RegisterConduitRun.cs" />
+    <Compile Include="../CSharpRules/Rule17OccurrenceResetPolicy.cs" Link="Rule17OccurrenceResetPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule17ConduitRunPolicy.cs" Link="Rule17ConduitRunPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule17RoomFillPolicy.cs" Link="Rule17RoomFillPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule14RoomValueValidator.cs" Link="Rule14RoomValueValidator.cs" />
+    <Compile Include="../CSharpRules/ExcelListReportWriter.cs" Link="ExcelListReportWriter.cs" />
+  </ItemGroup>
+</Project>

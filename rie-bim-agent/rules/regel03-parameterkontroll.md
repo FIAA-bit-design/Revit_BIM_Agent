@@ -6,6 +6,8 @@
 
 ## Øvrige parameterkrav
 
+For instansparameteren `PGF_RIE_Elkraftsystemer` fyller Regel 3 tom verdi med `--` etter den generelle parameterregelen. I en semicolon-separated list, only entries ending in `:<number>` from 190 through 199 inclusive are removed; all other mark strings are preserved. For example, `FBU0-423-TAV-002:198 ; FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605` becomes `FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605`. If all entries are removed, the parameter remains empty for that run and is filled with `--` on a later run.
+
 Innenfor Regel 3s utvalg settes `FOB_ENTstatus` alltid til `1` for instanser i kategoriene `OST_ElectricalFixtures` og `OST_CommunicationDevices` der familienavnet starter med `Koblingspunkt` (uavhengig av store/små bokstaver). Dette overstyrer eksisterende verdier; manglende, dupliserte, ugyldig typede eller skrivebeskyttede parametere rapporteres etter de generelle parameterreglene.
 
 For `PGF_Statussign` fyller Regel 3 tom tekst og `--` (etter trimming) med dagens dato som tekst på formatet `FIAA dd.MM.yyyy` (for eksempel `FIAA 15.10.2026`). Eksisterende andre verdier bevares.

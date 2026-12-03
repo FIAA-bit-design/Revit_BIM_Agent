@@ -12,6 +12,37 @@ namespace CW.Assistant.Generated
     {
         public static string Run()
         {
+            MethodInfo electricalSystemMark = GetMethod("TryRemoveElectricalSystemMarkEntries");
+            var electricalSystemMarkCases = new (string Value, bool Changed, string Expected)[]
+            {
+                ("", false, ""),
+                (" \t ", false, " \t "),
+                ("FBU0-423-TAV-002:189", false, "FBU0-423-TAV-002:189"),
+                ("FBU0-423-TAV-002:000189", false, "FBU0-423-TAV-002:000189"),
+                ("FBU0-423-TAV-002:190", true, ""),
+                ("FBU0-423-TAV-002:000190", true, ""),
+                ("FBU0-423-TAV-002:198", true, ""),
+                ("FBU0-423-TAV-002:199", true, ""),
+                ("FBU0-423-TAV-002:000199", true, ""),
+                ("FBU0-423-TAV-002:200", false, "FBU0-423-TAV-002:200"),
+                ("FBU0-423-TAV-002:999999999999999999999", false, "FBU0-423-TAV-002:999999999999999999999"),
+                ("FBU0-423-TAV-002:bad", false, "FBU0-423-TAV-002:bad"),
+                ("FBU0-423-TAV-002:190 ", true, ""),
+                ("FBU0-423-TAV-002:190:198", true, ""),
+                ("FBU0-423-TAV-002:198 ; FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605", true,
+                    "FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605"),
+                ("FBU0-423-TAV-002:189 ; FBU0-423-TAV-002:190 ; FBU0-423-TAV-002:199 ; FBU0-423-TAV-002:200", true,
+                    "FBU0-423-TAV-002:189 ; FBU0-423-TAV-002:200")
+            };
+            foreach (var test in electricalSystemMarkCases)
+            {
+                object?[] arguments = { test.Value, null };
+                bool changed = (bool)electricalSystemMark.Invoke(null, arguments)!;
+                string actual = (string)arguments[1]!;
+                Require(changed == test.Changed && actual == test.Expected,
+                    "Incorrect PGF_RIE_Elkraftsystemer suffix handling for '" + test.Value + "'.");
+            }
+
             MethodInfo missing = GetMethod("IsMissingRevisionValue");
             var cases = new (string Value, bool Missing)[]
             {

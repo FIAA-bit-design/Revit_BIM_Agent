@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../CSharpRules/Rule17RoomFillPolicy.cs" Link="Rule17RoomFillPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule17OccurrenceResetPolicy.cs" Link="Rule17OccurrenceResetPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule17ConduitRunPolicy.cs" Link="Rule17ConduitRunPolicy.cs" />
+    <Compile Include="../CSharpRules/Rule14RoomValueValidator.cs" Link="Rule14RoomValueValidator.cs" />
+  </ItemGroup>
+</Project>

@@ -28,6 +28,8 @@ Rapporten har én rad per berørt element. Hovedfanen prioriterer kolonnene `Avv
 
 Regel 14 er fortsatt kun rapporterende og setter ikke røde view-overstyringer. I et støttet aktivt kabelbroview kan [Rule12Runner RefreshFasitColors](../../Rule12Runner/README.md) i tillegg markere rette K5B-kabelbroer med samme manglende/ugyldige rominformasjon rødt. Rødt bevares også når merkestrengen ikke er fasitbekreftet; det fjernes først når begge avvikstypene er borte. Fittings får fortsatt bare fasitmerkevarsel. Romverdier fylles separat med Rule12Runner: `FillRoomInformationInActiveView` begrenser mål til elementer synlige i aktivt støttet view og bruker live `FOB_Merkestreng` bekreftet i STA FBU-fasiten til å finne andre K5B-kilder med eksakt samme merke og leveransepakke; motstridende eller manglende rompar blokkeres. Køens historiske merkefelt brukes ikke som kilde. `FillRoomInformation` dekker fortsatt hele K5B-modellen, også skjulte elementer, med eksisterende connector-/Applied-representantkilder. Begge fyller bare manglende felt og følger de dokumenterte låse- og bevaringskravene.
 
+[Regel 17](regel17-rominformasjon-trekkerorsfittings.md) er en separat muterende handling for K5B-trekkerørsfittings på minst 50 mm. Den bruker fysisk tilkoblede, rette K5B-trekkerør på minst 50 mm som kilde for manglende `Romnavn` og `dRofus_RoomfunctionNo`; Regel 14 forblir lesende og beholder sitt eget terskelkrav på minst 50 mm.
+
 Unntaksfanen bruker formatene beskrevet ovenfor. Elementer som ellers har romavvik og matcher familie-, type- eller Conduit-regelen tas ut av hovedfanen og vises i `Unntak` med regelteksten. Ukjent format, dupliserte regler, manglende arbeidsbok eller manglende ark blokkerer rapporten.
 
 ## Kjøring

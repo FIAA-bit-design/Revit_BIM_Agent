@@ -456,6 +456,23 @@ namespace CW.Assistant.Generated
                     {
                         continue;
                     }
+                    if (string.Equals(name, "PGF_RIE_Elkraftsystemer", StringComparison.Ordinal))
+                    {
+                        if (parameter.StorageType != StorageType.String)
+                        {
+                            unresolvedCount++;
+                            log.Add(FormatIssue(instance, name, "systemparameteren må være en tekst-instansparameter"));
+                            continue;
+                        }
+                        string electricalSystemMark = GetParameterText(parameter);
+                        if (TryRemoveElectricalSystemMarkEntries(electricalSystemMark, out string filteredElectricalSystemMark))
+                        {
+                            ScheduleWrite(instance, parameter, filteredElectricalSystemMark,
+                                "PGF_RIE_Elkraftsystemer: semikolonseparerte merkestrenger med avsluttende tall 190-199 fjernes; øvrige verdier bevares",
+                                writes, scheduled, log, ref readOnlyCount, ref unresolvedCount);
+                            continue;
+                        }
+                    }
                     if (string.Equals(name, ConnectionPointEntityStatusParameter, StringComparison.Ordinal)
                         && IsConnectionPoint(instance))
                     {
@@ -770,7 +787,6 @@ namespace CW.Assistant.Generated
                             }
                             continue;
                         }
-
                         bool missing = !parameter.HasValue
                             || (parameter.StorageType == StorageType.String && string.IsNullOrWhiteSpace(value));
                         if (!missing && parameter.StorageType == StorageType.String
@@ -1431,6 +1447,49 @@ namespace CW.Assistant.Generated
             }
             string key = owner.Id.Value.ToString(CultureInfo.InvariantCulture) + "|" + parameter.Definition.Name;
             if (scheduled.Add(key)) writes.Add(new PendingWrite(owner, parameter, value, reason));
+        }
+
+        private static bool TryRemoveElectricalSystemMarkEntries(string value, out string filteredValue)
+        {
+            List<string> retainedEntries = new List<string>();
+            bool removedAny = false;
+            foreach (string entry in value.Split(';'))
+            {
+                string trimmedEntry = entry.Trim();
+                if (IsElectricalSystemMarkInRemovalRange(trimmedEntry))
+                {
+                    removedAny = true;
+                    continue;
+                }
+
+                if (trimmedEntry.Length > 0) retainedEntries.Add(trimmedEntry);
+            }
+
+            if (!removedAny)
+            {
+                filteredValue = value;
+                return false;
+            }
+
+            filteredValue = string.Join(" ; ", retainedEntries);
+            return true;
+        }
+
+        private static bool IsElectricalSystemMarkInRemovalRange(string value)
+        {
+            int delimiterIndex = value.LastIndexOf(':');
+            if (delimiterIndex <= 0) return false;
+
+            string suffix = value.Substring(delimiterIndex + 1).Trim();
+            if (suffix.Length == 0 || suffix.Any(character => character < '0' || character > '9'))
+            {
+                return false;
+            }
+
+            string significantSuffix = suffix.TrimStart('0');
+            return significantSuffix.Length == 3
+                && string.CompareOrdinal(significantSuffix, "190") >= 0
+                && string.CompareOrdinal(significantSuffix, "199") <= 0;
         }
 
         private static bool TrySetParameter(Parameter parameter, string value)

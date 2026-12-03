@@ -14,6 +14,8 @@ Revision findings are included in the incomplete-value count, append-only histor
 
 Rule 3 no longer fills or reports `Romnavn` or `dRofus_RoomfunctionNo`. Both remain excluded from generic autofill and parameter completeness. Use [Rule14Runner](../Rule14Runner/README.md) for the separate read-only, timestamped missing-room-information report.
 
+For the instance parameter `PGF_RIE_Elkraftsystemer`, Rule 3 fills an empty value with `--`. In a semicolon-separated value, only entries ending in `:<number>` from 190 through 199 inclusive are removed; all other mark strings are preserved. For example, `FBU0-423-TAV-002:198 ; FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605` becomes `FBU0-423-TAV-002:016 ; FBU0-440-NSF-008:605`. If all entries are removed, the empty value is filled with `--` on a later run.
+
 Regression checks are in [Rule03RevisionChecks.cs](../CSharpRules/.selftest/Rule03RevisionChecks/Rule03RevisionChecks.cs). Build [Rule03RevisionChecks.csproj](../CSharpRules/.selftest/Rule03RevisionChecks/Rule03RevisionChecks.csproj) using `dotnet build`, then invoke `CW.Assistant.Generated.Rule03RevisionChecks.Run()` from that assembly on the Revit UI thread. These checks use the actual Rule 3 value validator and report mapper, require the Revit host, and make no model changes.
 
 ## Core Components

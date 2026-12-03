@@ -1,0 +1,70 @@
+2026-12-02T13:47:59.6714822+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_134759_566.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_134759_566.xlsx
+2026-12-02T13:47:59.6714822+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_134759_566.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_134759_566.xlsx
+Resultat=ALREADY_ZERO:391; MATCH_PRESERVED:23; RESET_ELIGIBLE:18
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_134759_566.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_134759_566.tsv
+2026-12-02T13:48:43.1568635+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=utføring
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_134843_040.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_134843_040.xlsx
+KJØRING FEILET
+System.InvalidOperationException: Utilsiktede følgeendringer utenfor målutvalget: 69851,878477,14794422,14794576,14794925,14795146,14795319,14798333,14798358,14798518,14799657,14799659,14799676,14799799,14800464,14800494,14800724,14800867,15248527,15248756
+   at CW.Assistant.Generated.Rule17ResetUnlistedConduitOccurrenceIds.ExecuteWrites(UIApplication ui, Document document, CancellationToken token, IReadOnlyList`1 plans, IReadOnlyList`1 writes, IReadOnlySet`1 confirmedMarks, List`1 log) in D:\Revit\Python\Revit_BIM_Agent\CSharpRules\Rule17ResetUnlistedConduitOccurrenceIds.cs:line 429
+   at CW.Assistant.Generated.Rule17ResetUnlistedConduitOccurrenceIds.Run(UIApplication ui, Document document, CancellationToken token, Boolean apply, String workspaceRoot) in D:\Revit\Python\Revit_BIM_Agent\CSharpRules\Rule17ResetUnlistedConduitOccurrenceIds.cs:line 139
+2026-12-02T13:51:45.1897771+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_135145_088.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_135145_088.xlsx
+2026-12-02T13:51:45.1897771+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_135145_088.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_135145_088.xlsx
+Resultat=ALREADY_ZERO:391; MATCH_PRESERVED:23; RESET_ELIGIBLE:18
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_135145_088.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_135145_088.tsv
+2026-12-02T13:52:01.5693742+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=kun OST_Conduit med FOB_Entreprise eksakt K5B; senterlinjer og andre kategorier er ikke mål.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; eneste sammenligningskolonne=FOB_Merkestreng (Forekomst); Excel-ID-kolonne ignoreres.
+Sammenligning=eksakt StringComparer.Ordinal; ingen trimming eller endring av store/små bokstaver. Treff bevarer modellens eksisterende drofus_occurrence_id; ikke-treff settes til 0.
+Fasitmerkestrenger=22; datarader=22; duplikatrader=0
+Trekkerør i modell=1901; K5B-utvalg=432; andre entrepriser ignorert=1469; uavklart entreprise=0
+Resetkandidater=18; modus=utføring
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID skriveplan 20261202_135201_478.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 K5B forekomst-ID 20261202_135201_478.xlsx

@@ -1,0 +1,9 @@
+2026-12-02T13:23:13.2155926+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=K5B OST_ConduitFitting med Size >= 50 mm; kilder=K5B OST_Conduit med Size >= 50 mm.
+Kildevalg=kun fysisk gjensidig connector-tilkoblet K5B-trekkerør med rett LocationCurve (Line); ingen nærhetsfallback.
+Mål=339; kvalifiserte kilder=42; kilder med manglende/feiltypet Size=0; kilder under 50 mm=390; kilder uten rett kurveplassering=0
+Modus=forhåndsvisning
+Fittings=339; skrevet og verifisert=0; planlagt=13; blokkerte=3; allerede komplette=0
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 rominfo skriveplan 20261202_132313_215.tsv
+Excelrapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 rominfo trekkerørsfittings 20261202_132313_215.xlsx

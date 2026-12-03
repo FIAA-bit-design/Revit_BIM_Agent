@@ -23,3 +23,7 @@ Dette er et separat, muterende oppfølgingstrinn etter Regel 14. Regel 14 forbli
 3. Finn romkilden fra rette kabelbroer med fysisk gjensidig connector-forbindelse. For T-stykke og kryss velges kilden med størst bredde; likestilte bredder må ha entydige romverdier. Hvis fysisk kilde mangler, kan nøyaktig 3D-avstand mellom rette segmenter brukes til å finne kandidater innen `PROXIMITY_FALLBACK_MAX_MM`, men nærhet alene godkjenner ikke kilden. Krev listet dRofus-occurrence og dokumentert rutetilhørighet eller eksplisitt brukerbekreftelse.
 4. Bruk gyldige, entydige instansverdier for `Romnavn` og `dRofus_RoomfunctionNo`. Bevar gyldige målverdier, `dRofus_RoomID`, occurrence-ID, romlås, merkestreng og geometri. Skriv bare manglende/ugyldige romtekstverdier i en tilbakeførbar transaksjon.
 5. Les mål og kilder på nytt etter commit. Ved manglende kilde, konflikt, låst/ekskludert element eller uverifiserbar tilhørighet: ikke skriv; rapporter ElementId, kilde-occurrence og årsak.
+
+## Regel 17: rominformasjon på trekkerørsfittings
+
+Regel 17 er et separat verktøy utenfor standard BIM-rekkefølge. Det har tre uavhengige handlinger: romutfylling på K5B-trekkerørsfittings fra fysisk tilkoblede rette trekkerør på minst 50 mm, fasitbasert nullstilling av occurrence-ID og registrering/fargevarsling av markerte K5B-trekkerørsstrekk. Se [Rule17Runner](Rule17Runner/README.md) og [regelbeskrivelsen](rie-bim-agent/rules/regel17-rominformasjon-trekkerorsfittings.md) for avgrensning og kjøring.

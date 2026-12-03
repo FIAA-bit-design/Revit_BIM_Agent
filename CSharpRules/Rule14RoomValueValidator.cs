@@ -15,6 +15,9 @@ internal static class Rule14RoomValueValidator
     internal static bool HasSizeAtLeast50Mm(string? sizeValue)
         => TryReadMillimeterSizes(sizeValue, out var sizes) && sizes.Any(size => size.Value >= 50m);
 
+    internal static bool HasValidMillimeterSizes(string? sizeValue)
+        => TryReadMillimeterSizes(sizeValue, out _);
+
     private static bool TryReadMillimeterSizes(string? sizeValue, out List<MillimeterSize> sizes)
     {
         sizes = new List<MillimeterSize>();
