@@ -95,30 +95,13 @@ Check(conduitRunPlan.Mark == "BYG201-460-TRR-091"
     && conduitRunPlan.RoomName == "Teknisk rom"
     && conduitRunPlan.RoomNumber == "01"
     && conduitRunPlan.WriteMark && !conduitRunPlan.WriteRoomName && conduitRunPlan.WriteRoomNumber,
-    "Registrering fyller bare manglende merke- og romverdier og bevarer samsvarende verdier.");
-bool markConflictBlocked = false;
-try
-{
-    Rule17ConduitRunPolicy.PlanMember(
-        "BYG201-460-TRR-092", "Teknisk rom", "01",
-        "BYG201-460-TRR-091", "Teknisk rom", "01");
-}
-catch (System.IO.InvalidDataException)
-{
-    markConflictBlocked = true;
-}
-Check(markConflictBlocked, "Eksisterende merkestrengkonflikt blokkerer strekkregistrering uten overskriving.");
-bool roomConflictBlocked = false;
-try
-{
-    Rule17ConduitRunPolicy.PlanMember(
-        "BYG201-460-TRR-091", "Annet rom", "01",
-        "BYG201-460-TRR-091", "Teknisk rom", "01");
-}
-catch (System.IO.InvalidDataException)
-{
-    roomConflictBlocked = true;
-}
-Check(roomConflictBlocked, "Eksisterende romkonflikt blokkerer strekkregistrering uten overskriving.");
+    "Registrering skriver bare verdier som avviker fra representanten.");
+var overwritePlan = Rule17ConduitRunPolicy.PlanMember(
+    "BYG201-460-TRR-092", "Annet rom", "02",
+    "BYG201-460-TRR-091", "Teknisk rom", "01");
+Check(overwritePlan.Mark == "BYG201-460-TRR-091" && overwritePlan.RoomName == "Teknisk rom"
+    && overwritePlan.RoomNumber == "01"
+    && overwritePlan.WriteMark && overwritePlan.WriteRoomName && overwritePlan.WriteRoomNumber,
+    "Fasitrepresentanten overskriver avvikende merkestreng og rominformasjon.");
 
 Console.WriteLine("Rule17Runner: " + checks + " fokuserte kontroller bestått.");

@@ -29,24 +29,14 @@ internal static class Rule17ConduitRunPolicy
             || Rule17RoomFillPolicy.IsMissingRoomText(sourceRoomNumber))
             throw new InvalidDataException("Representanten mangler gyldig romnavn eller romnummer.");
 
-        bool markMissing = Rule17RoomFillPolicy.IsMissingRoomText(currentMark);
-        if (!markMissing && !StringComparer.Ordinal.Equals(currentMark, fasitMark))
-            throw new InvalidDataException("Elementet har en annen utfylt merkestreng enn fasitrepresentanten.");
-
-        bool roomNameMissing = Rule17RoomFillPolicy.IsMissingRoomText(currentRoomName);
-        bool roomNumberMissing = Rule17RoomFillPolicy.IsMissingRoomText(currentRoomNumber);
-        if (!roomNameMissing && !StringComparer.Ordinal.Equals(currentRoomName, sourceRoomName))
-            throw new InvalidDataException("Elementets utfylte Romnavn er i konflikt med representanten.");
-        if (!roomNumberMissing && !StringComparer.Ordinal.Equals(currentRoomNumber, sourceRoomNumber))
-            throw new InvalidDataException("Elementets utfylte dRofus_RoomfunctionNo er i konflikt med representanten.");
-
+        // Fasitrepresentanten overstyrer medlemmer; tomme og avvikende verdier skrives over.
         return new Rule17ConduitRunMemberPlan(
-            markMissing ? fasitMark : currentMark,
-            roomNameMissing ? sourceRoomName : currentRoomName,
-            roomNumberMissing ? sourceRoomNumber : currentRoomNumber,
-            markMissing,
-            roomNameMissing,
-            roomNumberMissing);
+            fasitMark,
+            sourceRoomName,
+            sourceRoomNumber,
+            !StringComparer.Ordinal.Equals(currentMark, fasitMark),
+            !StringComparer.Ordinal.Equals(currentRoomName, sourceRoomName),
+            !StringComparer.Ordinal.Equals(currentRoomNumber, sourceRoomNumber));
     }
 
     internal static bool IsConfirmedOccurrencePair(int occurrenceId, string mark,

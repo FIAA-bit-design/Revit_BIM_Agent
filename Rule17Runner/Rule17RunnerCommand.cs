@@ -37,7 +37,7 @@ public class Rule17RunnerCommand : IRevitExtension<Rule17RunnerArgs>
                 "ResetUnlistedOccurrenceIds" => new Rule17ResetUnlistedConduitOccurrenceIds().Run(
                     context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
                     workspaceRoot: args.WorkspaceRoot),
-                "RegisterConduitRun" => new Rule17RegisterConduitRun().Run(
+                "RegisterAndColor" => new Rule17RegisterConduitRun().Run(
                     context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
                     workspaceRoot: args.WorkspaceRoot),
                 _ => throw new ValidationException("Ukjent Regel 17-handling: " + args.Action)

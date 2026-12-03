@@ -1,0 +1,12 @@
+2026-12-03T08:25:26.6772832+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=36c65c1b69364112bd1375afe6b554fa; representant ElementId=13602946; UniqueId=4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082; merke=BYG204-460-TRR-592
+Medlemmer i markeringen=2; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=20; oppdaterte fargeoverstyringer=0
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_082526_677.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_082526_677.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json

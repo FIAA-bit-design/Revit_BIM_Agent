@@ -27,7 +27,7 @@ Kjør som Assistant/Revit-utvidelse med `assistant-extensions-run-project` på `
 | --- | --- |
 | `FillMissingRoomInformation` (standard) | Romutfylling av K5B-trekkerørsfittings i hele modellen. |
 | `ResetUnlistedOccurrenceIds` | Fasitbasert nullstilling av occurrence-ID på K5B-trekkerør synlig i aktivt view `KS Trekkerør alle K5B`. |
-| `RegisterConduitRun` | Registrering og fargevarsling for ett markert K5B-trekkerørsstrekk i aktivt view `KS Trekkerør alle K5B`. |
+| `RegisterAndColor` | Registrering og fargevarsling for ett markert K5B-trekkerørsstrekk i aktivt view `KS Trekkerør alle K5B`. |
 
 `PreviewOnly` er `true` som standard; sett den til `false` bare når den valgte handlingen uttrykkelig er bestilt utført. Forekomst-ID- og strekkregistreringshandlingene avviser feil aktivt view og Temporary Hide/Isolate.
 
