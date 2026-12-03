@@ -1,0 +1,43 @@
+Status	ElementId	UniqueId	FOB_Merkestreng	drofus_occurrence_id	Fasit-merkestreng for ID	drofus_occurrence_id før	drofus_occurrence_id etter	Årsak
+PAIR_PRESERVED	8805863	e380a310-b67e-40be-aa0a-1538d36ec196-00865de7	BYG201-460-TRR-099	Ja	BYG201-460-TRR-099	810907	810907	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	13421750	af4e7563-8c8a-46bc-b3d7-78f3b5ac4002-00ccccb6	BYG202-460-TRR-508	Ja	BYG202-460-TRR-508	665803	665803	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	13465333	79d63375-77d0-443c-989d-a14590802d07-00cd76f5	BYG204-460-TRR-515	Ja	BYG204-460-TRR-515	665807	665807	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	13465500	79d63375-77d0-443c-989d-a14590802d07-00cd779c	BYG204-460-TRR-516	Ja	BYG204-460-TRR-516	665808	665808	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	13602946	4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082	BYG204-460-TRR-592	Ja	BYG204-460-TRR-592	665862	665862	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	13603153	4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151	BYG204-460-TRR-593	Ja	BYG204-460-TRR-593	665863	665863	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14212492	2e5849b9-ea9b-480e-a043-fd1c69689df9-00d8dd75	BYG204-460-TRR-001	Ja	BYG204-460-TRR-001	811149	811149	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14437789	294434c2-1944-4cbd-94aa-5e706705210c-00dc4d9d	BYG201-460-TRR-100	Ja	BYG201-460-TRR-100	810908	810908	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14438041	294434c2-1944-4cbd-94aa-5e706705210c-00dc4e99	BYG201-460-TRR-101	Ja	BYG201-460-TRR-101	810909	810909	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14438079	294434c2-1944-4cbd-94aa-5e706705210c-00dc4ebf	BYG201-460-TRR-109	Ja	BYG201-460-TRR-109	810910	810910	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14792685	202f8716-30e3-4f80-b110-298320d54e9c-00e1b71a	BYG202-460-TRR-281	Ja	BYG202-460-TRR-281	666106	666106	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14792687	202f8716-30e3-4f80-b110-298320d54e9c-00e1b73f	BYG202-460-TRR-281	Ja	BYG202-460-TRR-281	666106	666106	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	14792689	202f8716-30e3-4f80-b110-298320d54e9c-00e1b7c3	BYG202-460-TRR-281	Ja	BYG202-460-TRR-281	666106	666106	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+RESET_ELIGIBLE	14794421	202f8716-30e3-4f80-b110-298320d54e9c-00e1beb5	-460-TRR-	Nei		810911	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+PAIR_PRESERVED	14794575	202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f	BYG201-460-TRR-110	Ja	BYG201-460-TRR-110	813326	813326	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+RESET_ELIGIBLE	14794924	202f8716-30e3-4f80-b110-298320d54e9c-00e1c0ac	-460-TRR-	Nei		810913	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14795145	202f8716-30e3-4f80-b110-298320d54e9c-00e1c189	-460-TRR-	Nei		810914	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14795318	202f8716-30e3-4f80-b110-298320d54e9c-00e1c236	-460-TRR-	Nei		810915	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14798332	0772aaf6-1743-48de-8645-5556dee7db04-00e1cdfc	-460-TRR-	Nei		810916	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+PAIR_PRESERVED	14798357	0772aaf6-1743-48de-8645-5556dee7db04-00e1ce15	BYG201-460-TRR-111	Ja	BYG201-460-TRR-111	813327	813327	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+RESET_ELIGIBLE	14798381	0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d	-460-TRR-	Nei		810918	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14798517	0772aaf6-1743-48de-8645-5556dee7db04-00e1ceb5	-460-TRR-	Nei		810919	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14799656	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d277	-460-TRR-	Nei		810920	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14799658	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d29a	-460-TRR-	Nei		810921	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14799675	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d33b	-460-TRR-	Nei		810922	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14799798	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d3b6	-460-TRR-	Nei		810923	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14800463	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d64f	-460-TRR-	Nei		810924	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14800493	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d	-460-TRR-	Nei		810925	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14800723	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d753	-460-TRR-	Nei		810926	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	14800866	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d7e2	-460-TRR-	Nei		810927	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	15248526	a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ac8e	-460-TRR-	Nei		810928	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+RESET_ELIGIBLE	15248755	a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ad73	-460-TRR-	Nei		810929	0	Forekomst-ID og merkestreng samsvarer ikke med et godkjent par; ID settes til 0.
+ALREADY_ZERO	16076641	5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54f61	BYG204-460-TRR-592	Nei		0	0	Forekomst-ID er allerede 0; ingen skriving er nødvendig.
+ALREADY_ZERO	16076758	5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54fd6	BYG204-460-TRR-593	Nei		0	0	Forekomst-ID er allerede 0; ingen skriving er nødvendig.
+PAIR_PRESERVED	17516090	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463a	BYG201-460-TRR-092	Ja	BYG201-460-TRR-092	810432	810432	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516091	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463b	BYG201-460-TRR-093	Ja	BYG201-460-TRR-093	810433	810433	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516092	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463c	BYG201-460-TRR-096	Ja	BYG201-460-TRR-096	810434	810434	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516093	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463d	BYG201-460-TRR-098	Ja	BYG201-460-TRR-098	810435	810435	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516094	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463e	BYG201-460-TRR-095	Ja	BYG201-460-TRR-095	810436	810436	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516095	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b463f	BYG201-460-TRR-097	Ja	BYG201-460-TRR-097	810437	810437	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516096	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b4640	BYG201-460-TRR-094	Ja	BYG201-460-TRR-094	810438	810438	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.
+PAIR_PRESERVED	17516097	37c7101c-b7dd-4fc1-9d7b-53d69f22452b-010b4641	BYG201-460-TRR-091	Ja	BYG201-460-TRR-091	810431	810431	ID og merkestreng samsvarer med samme fasitrad; eksisterende forekomst-ID bevares.

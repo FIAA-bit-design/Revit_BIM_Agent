@@ -29,6 +29,11 @@ public sealed class Rule17ColorOverride
     public int ProjectionLineRed { get; set; }
     public int ProjectionLineGreen { get; set; }
     public int ProjectionLineBlue { get; set; }
+    public bool SurfaceColorValid { get; set; }
+    public int SurfaceRed { get; set; }
+    public int SurfaceGreen { get; set; }
+    public int SurfaceBlue { get; set; }
+    public long SurfacePatternId { get; set; } = -1;
 }
 
 public sealed class Rule17ConduitRoute
@@ -81,7 +86,9 @@ public sealed class Rule17RegisterConduitRun
         HashSet<string> ChangedParameters);
 
     private sealed record ColorPlan(Element Element, bool HasIssue, string Issue, bool NeedsChange,
-        Rule17ColorOverride? Ownership, Rule17ColorOverride? RestoreState);
+        Rule17ColorOverride? Ownership, bool WantsGrey);
+    private static readonly Color AlertRed = new(255, 0, 0);
+    private static readonly Color OkGray = new(128, 128, 128);
 
     private sealed record RegistryBackup(string? Path, bool RegistryExisted);
 
@@ -137,7 +144,13 @@ public sealed class Rule17RegisterConduitRun
             .Where(element => !element.IsHidden(view))
             .OrderBy(element => element.Id.Value)
             .ToArray();
-        var visibleByUniqueId = visibleConduits.ToDictionary(element => element.UniqueId, StringComparer.Ordinal);
+        Element[] colorCandidates = visibleConduits.Concat(new FilteredElementCollector(document, view.Id)
+            .OfCategory(BuiltInCategory.OST_ConduitFitting)
+            .WhereElementIsNotElementType()
+            .Where(element => !element.IsHidden(view))
+            .OrderBy(element => element.Id.Value))
+            .ToArray();
+        var visibleByUniqueId = colorCandidates.ToDictionary(element => element.UniqueId, StringComparer.Ordinal);
         ElementId[] selectionIds = ui.ActiveUIDocument.Selection.GetElementIds().OrderBy(id => id.Value).ToArray();
         if (selectionIds.Length == 0)
             throw new InvalidOperationException("Marker én K5B-trekkerørsgruppe i aktivt view; markeringen er tom.");
@@ -145,9 +158,9 @@ public sealed class Rule17RegisterConduitRun
         Element[] selected = selectionIds.Select(id => document.GetElement(id)
                 ?? throw new InvalidOperationException("Markert element finnes ikke lenger: " + id.Value + "."))
             .ToArray();
-        if (selected.Any(element => element.Category?.Id.Value != ConduitCategoryId
+        if (selected.Any(element => !IsConduitOrFitting(element)
             || !visibleByUniqueId.ContainsKey(element.UniqueId)))
-            throw new InvalidOperationException("Markeringen må bare inneholde synlige trekkerør i aktivt view.");
+            throw new InvalidOperationException("Markeringen må bare inneholde synlige trekkerør og trekkerørfittings i aktivt view.");
 
         SelectedConduit[] members = selected.Select(element => ReadSelectedConduit(element)).ToArray();
         foreach (SelectedConduit member in members)
@@ -158,7 +171,8 @@ public sealed class Rule17RegisterConduitRun
             if (!Rule14RoomValueValidator.HasSizeAtLeast50Mm(member.Size))
                 throw new InvalidOperationException("ElementId " + member.Element.Id.Value
                     + " har ikke en gyldig Size på minst 50 mm.");
-            if (member.Element.Location is not LocationCurve location || location.Curve is not Line)
+            if (member.Element.Category?.Id.Value == ConduitCategoryId
+                && (member.Element.Location is not LocationCurve location || location.Curve is not Line))
                 throw new InvalidOperationException("ElementId " + member.Element.Id.Value
                     + " er ikke et rett trekkerør med linjeplassering.");
         }
@@ -192,7 +206,8 @@ public sealed class Rule17RegisterConduitRun
             representative = positiveOccurrenceMembers[0];
         }
 
-        if (representative.OccurrenceId <= 0
+        if (representative.Element.Category?.Id.Value != ConduitCategoryId
+            || representative.OccurrenceId <= 0
             || !Rule17ConduitRunPolicy.IsConfirmedOccurrencePair(
                 representative.OccurrenceId, representative.Mark, fasit))
             throw new InvalidOperationException("Representantens occurrence-ID og FOB_Merkestreng samsvarer ikke "
@@ -255,14 +270,14 @@ public sealed class Rule17RegisterConduitRun
             throw new InvalidOperationException("Aktivt view eies av en annen bruker; røde avviksfarger ble ikke endret.");
 
         ColorPlan[] colorPlans = CreateColorPlans(
-            document, view, visibleConduits, fasit, memberPlans, registry, token);
+            document, view, colorCandidates, fasit, memberPlans, registry, token);
         int changedColorCount = colorPlans.Count(plan => plan.NeedsChange);
         var allowedParameters = memberPlans.ToDictionary(plan => plan.Element.Id.Value,
             plan => plan.ChangedParameters);
-        var fingerprints = visibleConduits.ToDictionary(element => element.Id.Value,
+        var fingerprints = colorCandidates.ToDictionary(element => element.Id.Value,
             element => Rule17FillConduitFittingRoomInformation.Fingerprint(
                 element, allowedParameters.GetValueOrDefault(element.Id.Value)));
-        var beforeHidden = visibleConduits.ToDictionary(element => element.Id.Value,
+        var beforeHidden = colorCandidates.ToDictionary(element => element.Id.Value,
             element => element.IsHidden(view));
         DateTimeOffset now = DateTimeOffset.Now;
         string routeId = existingRoute?.RouteId ?? Guid.NewGuid().ToString("N");
@@ -374,14 +389,15 @@ public sealed class Rule17RegisterConduitRun
                 }
 
                 colorPlans = CreateColorPlans(
-                    document, view, visibleConduits, fasit, memberPlans, registry, token);
+                    document, view, colorCandidates, fasit, memberPlans, registry, token);
                 UpdateColorOverrideRegistry(plannedRegistry, colorPlans);
                 ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
                 changedColorCount = colorPlans.Count(plan => plan.NeedsChange);
+                ElementId solidFillPatternId = FindSolidFillPatternId(document);
                 foreach (ColorPlan plan in colorPlans.Where(plan => plan.NeedsChange))
                 {
                     token.ThrowIfCancellationRequested();
-                    ApplyColorPlan(view, plan);
+                    ApplyColorPlan(view, plan, solidFillPatternId);
                 }
 
                 TransactionStatus transactionStatus = transaction.Commit();
@@ -392,7 +408,7 @@ public sealed class Rule17RegisterConduitRun
 
             VerifyMemberWrites(memberPlans);
             VerifyColorWrites(view, colorPlans);
-            foreach (Element element in visibleConduits)
+            foreach (Element element in colorCandidates)
             {
                 if (document.GetElement(element.Id) is not Element current
                     || !string.Equals(fingerprints[element.Id.Value],
@@ -406,6 +422,7 @@ public sealed class Rule17RegisterConduitRun
             HashSet<long> afterIds = GetElementIds(document);
             if (!beforeIds.SetEquals(afterIds))
                 throw new InvalidOperationException("Revit-elementutvalget ble endret under strekkregistreringen.");
+            unexpectedChanges.RemoveWhere(id => IsBenignFollowOnChange(document, new ElementId(id)));
             if (unexpectedChanges.Count > 0)
                 throw new InvalidOperationException("Utilsiktede følgeendringer utenfor aktivt trekkerørsview: "
                     + string.Join(",", unexpectedChanges.OrderBy(id => id)) + ".");
@@ -521,6 +538,26 @@ public sealed class Rule17RegisterConduitRun
         }
     }
 
+    private static bool IsBenignFollowOnChange(Document document, ElementId id)
+    {
+        Element? element = document.GetElement(id);
+        if (element is null) return false;
+        if (element is View view)
+            return view.ViewType == ViewType.ProjectBrowser || view.ViewType == ViewType.SystemBrowser;
+        long category = element.Category?.Id.Value ?? 0;
+        if (category == (long)BuiltInCategory.OST_ConduitCenterLine
+            || category == (long)BuiltInCategory.OST_ConduitFittingCenterLine)
+            return true;
+        // Revit-intern datalagring uten kategori på Project Info-worksettet endres ved ethvert muterende arbeid.
+        return element.GetType() == typeof(Element) && element.Category is null
+            && document.IsWorkshared
+            && document.GetWorksetTable().GetWorkset(element.WorksetId).Name == "Project Info";
+    }
+
+    private static bool IsConduitOrFitting(Element element) =>
+        element.Category?.Id.Value is long category
+        && (category == ConduitCategoryId || category == (long)BuiltInCategory.OST_ConduitFitting);
+
     private sealed record SelectedConduit(
         Element Element,
         string Enterprise,
@@ -602,7 +639,7 @@ public sealed class Rule17RegisterConduitRun
             Element element = document.GetElement(member.UniqueId)
                 ?? throw new InvalidOperationException("Et tidligere registrert strekkmedlem finnes ikke lenger: "
                     + member.ElementId + ".");
-            if (element.Id.Value != member.ElementId || element.Category?.Id.Value != ConduitCategoryId
+            if (element.Id.Value != member.ElementId || !IsConduitOrFitting(element)
                 || ReadStringParameter(element, "FOB_Entreprise", required: true) != Enterprise
                 || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(ReadStringParameter(element, "Size", required: true)))
                 throw new InvalidOperationException("Et tidligere registrert strekkmedlem har endret identitet eller omfang: "
@@ -682,6 +719,7 @@ public sealed class Rule17RegisterConduitRun
         Rule17ConduitRouteRegistry registry, CancellationToken token)
     {
         var result = new List<ColorPlan>();
+        ElementId solidFillPatternId = FindSolidFillPatternId(document);
         IReadOnlySet<string> confirmedMarks = fasit.Values.ToHashSet(StringComparer.Ordinal);
         Dictionary<string, Rule17ColorOverride> savedOverrides = registry.ColorOverrides
             .ToDictionary(item => item.UniqueId, StringComparer.Ordinal);
@@ -713,58 +751,78 @@ public sealed class Rule17RegisterConduitRun
             using OverrideGraphicSettings current = view.GetElementOverrides(element.Id);
             bool isAlertOverride = IsRule17AlertOverride(current);
             bool hasSavedOverride = savedOverrides.TryGetValue(element.UniqueId, out Rule17ColorOverride? saved);
-            bool restoreOwnedOverride = !issue
-                && Rule17ConduitRunPolicy.ShouldRestoreColorOverride(hasSavedOverride, isAlertOverride);
-            bool needsChange = issue ? !isAlertOverride : restoreOwnedOverride;
+            bool wantsGrey = !issue && (hasPlannedValues || isAlertOverride);
+            bool needsChange = issue ? !IsFullOverride(current, solidFillPatternId, AlertRed)
+                : wantsGrey && !IsFullOverride(current, solidFillPatternId, OkGray);
             Rule17ColorOverride? ownership = null;
-            if (issue && !isAlertOverride)
+            if ((issue || wantsGrey) && !isAlertOverride)
                 ownership = CaptureColorOverride(element.UniqueId, current);
-            else if (issue && hasSavedOverride)
+            else if ((issue || wantsGrey) && hasSavedOverride)
                 ownership = saved;
-            result.Add(new ColorPlan(element, issue, reason, needsChange, ownership,
-                restoreOwnedOverride ? saved : null));
+            result.Add(new ColorPlan(element, issue, reason, needsChange, ownership, wantsGrey));
         }
         return result.ToArray();
     }
 
-    private static void ApplyColorPlan(View view, ColorPlan plan)
+    private static ElementId FindSolidFillPatternId(Document document) =>
+        new FilteredElementCollector(document)
+            .OfClass(typeof(FillPatternElement))
+            .Cast<FillPatternElement>()
+            .FirstOrDefault(pattern => pattern.GetFillPattern().IsSolidFill)?.Id
+        ?? throw new InvalidOperationException("Fant ikke solid fyllmønster for avviksfargen.");
+
+    private static bool IsFullOverride(OverrideGraphicSettings settings, ElementId solidFillPatternId, Color color) =>
+        IsSameColor(settings.ProjectionLineColor, color)
+        && IsSameColor(settings.SurfaceForegroundPatternColor, color)
+        && settings.SurfaceForegroundPatternId == solidFillPatternId;
+
+    private static void ApplyColorPlan(View view, ColorPlan plan, ElementId solidFillPatternId)
     {
         using OverrideGraphicSettings current = view.GetElementOverrides(plan.Element.Id);
         using var updated = new OverrideGraphicSettings(current);
-        Color alertRed = new(255, 0, 0);
-        if (plan.HasIssue)
-        {
-            updated.SetProjectionLineColor(alertRed);
-        }
-        else if (plan.RestoreState is not null)
-        {
-            RestoreColorOverride(updated, plan.RestoreState);
-        }
+        Color color = plan.HasIssue ? AlertRed : OkGray;
+        updated.SetProjectionLineColor(color);
+        updated.SetSurfaceForegroundPatternId(solidFillPatternId)
+            .SetSurfaceForegroundPatternColor(color)
+            .SetSurfaceForegroundPatternVisible(true);
         view.SetElementOverrides(plan.Element.Id, updated);
     }
 
     private static Rule17ColorOverride CaptureColorOverride(string uniqueId, OverrideGraphicSettings settings)
     {
         Color line = settings.ProjectionLineColor;
+        Color surface = settings.SurfaceForegroundPatternColor;
         return new Rule17ColorOverride
         {
             UniqueId = uniqueId,
             ProjectionLineColorValid = line.IsValid,
             ProjectionLineRed = line.IsValid ? line.Red : 0,
             ProjectionLineGreen = line.IsValid ? line.Green : 0,
-            ProjectionLineBlue = line.IsValid ? line.Blue : 0
+            ProjectionLineBlue = line.IsValid ? line.Blue : 0,
+            SurfaceColorValid = surface.IsValid,
+            SurfaceRed = surface.IsValid ? surface.Red : 0,
+            SurfaceGreen = surface.IsValid ? surface.Green : 0,
+            SurfaceBlue = surface.IsValid ? surface.Blue : 0,
+            SurfacePatternId = settings.SurfaceForegroundPatternId.Value
         };
     }
 
     private static bool IsRule17AlertOverride(OverrideGraphicSettings settings) =>
-        IsSameColor(settings.ProjectionLineColor, new Color(255, 0, 0));
+        IsSameColor(settings.ProjectionLineColor, AlertRed) || IsSameColor(settings.ProjectionLineColor, OkGray);
 
     private static void RestoreColorOverride(OverrideGraphicSettings settings, Rule17ColorOverride saved)
     {
         Color line = saved.ProjectionLineColorValid
             ? new Color((byte)saved.ProjectionLineRed, (byte)saved.ProjectionLineGreen, (byte)saved.ProjectionLineBlue)
             : Color.InvalidColorValue;
+        Color surface = saved.SurfaceColorValid
+            ? new Color((byte)saved.SurfaceRed, (byte)saved.SurfaceGreen, (byte)saved.SurfaceBlue)
+            : Color.InvalidColorValue;
+        var patternId = new ElementId(saved.SurfacePatternId);
         settings.SetProjectionLineColor(line);
+        settings.SetSurfaceForegroundPatternColor(surface);
+        settings.SetSurfaceForegroundPatternId(patternId);
+        settings.SetSurfaceForegroundPatternVisible(patternId != ElementId.InvalidElementId);
     }
 
     private static bool MatchesColorOverride(OverrideGraphicSettings settings, Rule17ColorOverride expected)
@@ -773,7 +831,12 @@ public sealed class Rule17RegisterConduitRun
         return actual.ProjectionLineColorValid == expected.ProjectionLineColorValid
             && actual.ProjectionLineRed == expected.ProjectionLineRed
             && actual.ProjectionLineGreen == expected.ProjectionLineGreen
-            && actual.ProjectionLineBlue == expected.ProjectionLineBlue;
+            && actual.ProjectionLineBlue == expected.ProjectionLineBlue
+            && actual.SurfaceColorValid == expected.SurfaceColorValid
+            && actual.SurfaceRed == expected.SurfaceRed
+            && actual.SurfaceGreen == expected.SurfaceGreen
+            && actual.SurfaceBlue == expected.SurfaceBlue
+            && actual.SurfacePatternId == expected.SurfacePatternId;
     }
 
     private static bool HasRoomInformationIssue(Element element)
@@ -840,7 +903,7 @@ public sealed class Rule17RegisterConduitRun
             || !ui.ActiveUIDocument.Selection.GetElementIds().Contains(element.Id)
             || element.IsHidden(view)
             || document.GetElement(element.Id) is not Element current
-            || current.UniqueId != element.UniqueId || current.Category?.Id.Value != ConduitCategoryId
+            || current.UniqueId != element.UniqueId || !IsConduitOrFitting(current)
             || ReadStringParameter(current, "FOB_Entreprise", required: true) != Enterprise
             || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(ReadStringParameter(current, "Size", required: true))
             || ReadOccurrenceId(current) != plan.OccurrenceId
@@ -872,17 +935,13 @@ public sealed class Rule17RegisterConduitRun
 
     private static void VerifyColorWrites(View view, IEnumerable<ColorPlan> plans)
     {
+        ElementId solidFillPatternId = FindSolidFillPatternId(view.Document);
         foreach (ColorPlan plan in plans.Where(plan => plan.NeedsChange))
         {
             using OverrideGraphicSettings actual = view.GetElementOverrides(plan.Element.Id);
-            if (plan.HasIssue
-                && !IsSameColor(actual.ProjectionLineColor, new Color(255, 0, 0)))
-                throw new InvalidOperationException("Rød avviksfarge ble ikke bekreftet på ElementId "
-                    + plan.Element.Id.Value + ".");
-            if (!plan.HasIssue && (plan.RestoreState is null
-                || !MatchesColorOverride(actual, plan.RestoreState)))
-                throw new InvalidOperationException("Tidligere fargeoverstyring ble ikke gjenopprettet på ElementId "
-                    + plan.Element.Id.Value + ".");
+            if (!IsFullOverride(actual, solidFillPatternId, plan.HasIssue ? AlertRed : OkGray))
+                throw new InvalidOperationException("Fargen (" + (plan.HasIssue ? "rød" : "grå")
+                    + ") ble ikke bekreftet på ElementId " + plan.Element.Id.Value + ".");
         }
     }
 

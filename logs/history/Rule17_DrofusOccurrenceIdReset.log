@@ -91,3 +91,36 @@ Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view foreko
 Resultat=PAIR_PRESERVED:23; RESET_ELIGIBLE:19
 Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID 20261203_081506_710.xlsx
 Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID skriveplan 20261203_081506_710.tsv
+2026-12-03T08:59:58.5128066+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=OST_Conduit synlig i aktivt view 'KS Trekkerør alle K5B' og FOB_Entreprise eksakt K5B; andre entrepriser ignoreres.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; ID-kolonne=ID; merkestrengkolonne=FOB_Merkestreng (Forekomst); Modelnavn filtreres eksakt til U_F_BAS_FBU_RIE_XXX.
+Sammenligning=eksakt ID + StringComparer.Ordinal merkestreng; ingen trimming eller case-normalisering. Bare fasitens ID/merkestreng-par bevares; alle andre ikke-null-ID-er settes til 0.
+Fasitpar=24; datarader=24
+Trekkerør synlig i aktivt view=42; K5B-mål=42; andre entrepriser ignorert=0; uavklart entreprise=0
+Resetkandidater=17; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID skriveplan 20261203_085958_425.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID 20261203_085958_425.xlsx
+2026-12-03T08:59:58.5128066+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=OST_Conduit synlig i aktivt view 'KS Trekkerør alle K5B' og FOB_Entreprise eksakt K5B; andre entrepriser ignoreres.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; ID-kolonne=ID; merkestrengkolonne=FOB_Merkestreng (Forekomst); Modelnavn filtreres eksakt til U_F_BAS_FBU_RIE_XXX.
+Sammenligning=eksakt ID + StringComparer.Ordinal merkestreng; ingen trimming eller case-normalisering. Bare fasitens ID/merkestreng-par bevares; alle andre ikke-null-ID-er settes til 0.
+Fasitpar=24; datarader=24
+Trekkerør synlig i aktivt view=42; K5B-mål=42; andre entrepriser ignorert=0; uavklart entreprise=0
+Resetkandidater=17; modus=forhåndsvisning
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID skriveplan 20261203_085958_425.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID 20261203_085958_425.xlsx
+Resultat=ALREADY_ZERO:2; PAIR_PRESERVED:23; RESET_ELIGIBLE:17
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID 20261203_085958_425.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID skriveplan 20261203_085958_425.tsv
+2026-12-03T09:00:07.7309553+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+Omfang=OST_Conduit synlig i aktivt view 'KS Trekkerør alle K5B' og FOB_Entreprise eksakt K5B; andre entrepriser ignoreres.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ark=Ark; ID-kolonne=ID; merkestrengkolonne=FOB_Merkestreng (Forekomst); Modelnavn filtreres eksakt til U_F_BAS_FBU_RIE_XXX.
+Sammenligning=eksakt ID + StringComparer.Ordinal merkestreng; ingen trimming eller case-normalisering. Bare fasitens ID/merkestreng-par bevares; alle andre ikke-null-ID-er settes til 0.
+Fasitpar=24; datarader=24
+Trekkerør synlig i aktivt view=42; K5B-mål=42; andre entrepriser ignorert=0; uavklart entreprise=0
+Resetkandidater=17; modus=utføring
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID skriveplan 20261203_090007_639.tsv
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 aktivt view forekomst-ID 20261203_090007_639.xlsx

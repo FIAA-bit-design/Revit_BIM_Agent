@@ -1,0 +1,71 @@
+{
+  "Schema": 1,
+  "ModelPath": "Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt",
+  "ViewUniqueId": "de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6",
+  "Routes": [
+    {
+      "RouteId": "c4cc62e254dd4fc6b7c2c19537efba6f",
+      "RepresentativeUniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082",
+      "Mark": "BYG204-460-TRR-592",
+      "RegisteredAt": "2026-12-03T08:30:34.873083+01:00",
+      "LastUpdatedAt": "2026-12-03T08:37:50.4361551+01:00",
+      "Members": [
+        {
+          "ElementId": 13602946,
+          "UniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082",
+          "OccurrenceId": 665862,
+          "Mark": "BYG204-460-TRR-592",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        },
+        {
+          "ElementId": 16076641,
+          "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54f61",
+          "OccurrenceId": 0,
+          "Mark": "BYG204-460-TRR-592",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        }
+      ]
+    },
+    {
+      "RouteId": "d9cff3194b75407fb80b189c9270cfde",
+      "RepresentativeUniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151",
+      "Mark": "BYG204-460-TRR-593",
+      "RegisteredAt": "2026-12-03T08:45:12.4452572+01:00",
+      "LastUpdatedAt": "2026-12-03T08:47:42.8291702+01:00",
+      "Members": [
+        {
+          "ElementId": 13603153,
+          "UniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151",
+          "OccurrenceId": 665863,
+          "Mark": "BYG204-460-TRR-593",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        },
+        {
+          "ElementId": 16076758,
+          "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54fd6",
+          "OccurrenceId": 0,
+          "Mark": "BYG204-460-TRR-593",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        }
+      ]
+    }
+  ],
+  "ColorOverrides": [
+    {
+      "UniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    }
+  ]
+}

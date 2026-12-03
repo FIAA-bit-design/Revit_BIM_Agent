@@ -24,6 +24,8 @@ public sealed class Rule17ResetUnlistedConduitOccurrenceIds
     private const string WorkbookName = "BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx";
     private const string MarkHeader = "FOB_Merkestreng (Forekomst)";
     private const string OccurrenceHeader = "ID";
+    private const string StatusHeader = "Status: Kode";
+    private const string ExcludedStatusCode = "F6";
     private const string ModelHeaderFragment = "Modelnavn";
     private static readonly XNamespace Spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static readonly XNamespace OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -634,6 +636,7 @@ public sealed class Rule17ResetUnlistedConduitOccurrenceIds
         var modelColumns = new List<int>();
         var idColumns = new List<int>();
         var markColumns = new List<int>();
+        var statusColumns = new List<int>();
         foreach (XElement cell in rows[0].Elements(Spreadsheet + "c"))
         {
             string reference = (string?)cell.Attribute("r") ?? string.Empty;
@@ -642,12 +645,14 @@ public sealed class Rule17ResetUnlistedConduitOccurrenceIds
             if (header.EndsWith(ModelHeaderFragment, StringComparison.Ordinal)) modelColumns.Add(column);
             if (header == OccurrenceHeader) idColumns.Add(column);
             if (header == MarkHeader) markColumns.Add(column);
+            if (header == StatusHeader) statusColumns.Add(column);
         }
         if (modelColumns.Count != 1 || modelColumns[0] < 1
             || idColumns.Count != 1 || idColumns[0] < 1
-            || markColumns.Count != 1 || markColumns[0] < 1)
-            throw new InvalidDataException("Fasitarket må ha nøyaktig én kolonne for Modelnavn, ID og "
-                + MarkHeader + ".");
+            || markColumns.Count != 1 || markColumns[0] < 1
+            || statusColumns.Count != 1 || statusColumns[0] < 1)
+            throw new InvalidDataException("Fasitarket må ha nøyaktig én kolonne for Modelnavn, ID, "
+                + MarkHeader + " og " + StatusHeader + ".");
 
         var values = new Dictionary<int, string>();
         int dataRows = 0;
@@ -656,6 +661,9 @@ public sealed class Rule17ResetUnlistedConduitOccurrenceIds
         {
             XElement? modelCell = FindCell(row, modelColumns[0]);
             if (modelCell is null || ReadCellString(modelCell, sharedStrings) != modelTitle) continue;
+            XElement? statusCell = FindCell(row, statusColumns[0]);
+            if (statusCell is not null
+                && ReadCellString(statusCell, sharedStrings).Trim() == ExcludedStatusCode) continue;
             XElement? idCell = FindCell(row, idColumns[0]);
             XElement? markCell = FindCell(row, markColumns[0]);
             if (idCell is null || markCell is null)
