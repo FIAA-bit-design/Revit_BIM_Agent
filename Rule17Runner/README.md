@@ -6,7 +6,13 @@ Se [den kanoniske Regel 17-beskrivelsen](../rie-bim-agent/rules/regel17-rominfor
 
 ## Bygg og kjøring
 
-Før Revit-kjøring skal Revit-instans og aktivt dokument bekreftes etter den globale Revit-preflighten. Runneren avviser alle andre modeller enn BAS FBU med full sti `Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt`.
+Før ethvert Revit-host-kall, også lesende prober og runner-kjøringer, bruk Scriptbox sin lesende `integrations.listInstances({ integration: "Revit" })` for å finne kjørende Revit-modeller. Velg bare en entydig instans med modellnavnet `U_F_BAS_FBU_RIE_XXX` og full sti `Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt`. Hvis riktig instans ikke er tilkoblet, bruk Scriptbox `integrations.connect({ instanceId })` med instans-ID-en fra listen.
+
+Etter tilkobling skal aktivt Revit-dokument leses på nytt og tittel, full sti og view kontrolleres før kjøring. Hvis modellen ikke er åpen, ingen eller flere instanser matcher, eller Scriptbox-kontrollen feiler, stopp og rapporter kandidatene; ikke bruk en annen tilkoblet modell som reserve og ikke åpne en modell automatisk. Runneren avviser også alle andre modeller enn BAS FBU med full sti `Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt`.
+
+### Sammenligning av fasitmerkestrenger
+
+Ved kontroll av om fasitmerkestrenger finnes i modellen skal omfanget være bare synlige K5B-rør og fittings i det aktive viewet `KS Trekkerør alle K5B`, ikke hele modellen. Bruk `OST_Conduit` og `OST_ConduitFitting` med nøyaktig én String-instansparameter `FOB_Entreprise=K5B`. Fasitmerkestrengen leses fra kolonnen `FOB_Merkestreng (Forekomst)` på arket `Ark`, filtrert på eksakt modellnavn `U_F_BAS_FBU_RIE_XXX`; utelat rader der `dRofus <-> Omega: Kode` er `F6`. Sammenlign tekstverdiene eksakt. Ikke bruk elementer utenfor aktivt view som bevis på at en fasitmerkestreng finnes i viewet.
 
 Bygg fra prosjektroten:
 
