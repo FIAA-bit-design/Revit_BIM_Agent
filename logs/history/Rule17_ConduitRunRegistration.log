@@ -260,3 +260,291 @@ Transaksjonsgruppe=Committed
 Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=2
 Fargeoverstyringer endret=16
 Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T09:27:41.3932240+01:00
+Fargelegging aktivt view=KS Trekkerør alle K5B; kandidater=58; røde=37; endres=37 (rør 21, fittings 16)
+Resultat=utført og etterkontrollert
+2026-12-03T09:46:05.2894578+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=5ab868e2827f419ea56eed067b015926; representant ElementId=14794575; UniqueId=202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f; merke=BYG201-460-TRR-111
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=27; oppdaterte fargeoverstyringer=10
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094605_289.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094605_289.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:46:13.5164414+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=939b37a9b59e4863adec73f195557ad1; representant ElementId=14794575; UniqueId=202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f; merke=BYG201-460-TRR-111
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=27; oppdaterte fargeoverstyringer=10
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094613_516.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094613_516.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:46:13.5164414+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=939b37a9b59e4863adec73f195557ad1; representant ElementId=14794575; UniqueId=202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f; merke=BYG201-460-TRR-111
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=27; oppdaterte fargeoverstyringer=10
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094613_516.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094613_516.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+Transaksjon=Committed
+Transaksjonsgruppe=Committed
+Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=9
+Fargeoverstyringer endret=10
+Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T09:46:52.0082989+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=d19277eeaf4b4c9a9955bba05a289b9c; representant ElementId=14798381; UniqueId=0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d; merke=BYG201-460-TRR-110
+Medlemmer i markeringen=7; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=21; oppdaterte fargeoverstyringer=6
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094652_008.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094652_008.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:46:59.2676041+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=a3ccc44aaedf43f4944f1d7798b36cd4; representant ElementId=14798381; UniqueId=0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d; merke=BYG201-460-TRR-110
+Medlemmer i markeringen=7; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=21; oppdaterte fargeoverstyringer=6
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094659_267.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094659_267.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:46:59.2676041+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=a3ccc44aaedf43f4944f1d7798b36cd4; representant ElementId=14798381; UniqueId=0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d; merke=BYG201-460-TRR-110
+Medlemmer i markeringen=7; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=21; oppdaterte fargeoverstyringer=6
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_094659_267.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_094659_267.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+Transaksjon=Committed
+Transaksjonsgruppe=Committed
+Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=7
+Fargeoverstyringer endret=6
+Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T09:51:23.6176835+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=d212dfebd28b4ce7a8aab0f194d0e303; representant ElementId=14800463; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d64f; merke=BYG201-460-TRR-116
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=10; oppdaterte fargeoverstyringer=11
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095123_617.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095123_617.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:51:30.5578330+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=f27e4e37a1924091a701dceef2da2899; representant ElementId=14800463; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d64f; merke=BYG201-460-TRR-116
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=10; oppdaterte fargeoverstyringer=11
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095130_557.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095130_557.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:51:30.5578330+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=f27e4e37a1924091a701dceef2da2899; representant ElementId=14800463; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d64f; merke=BYG201-460-TRR-116
+Medlemmer i markeringen=9; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=10; oppdaterte fargeoverstyringer=11
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095130_557.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095130_557.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+Transaksjon=Committed
+Transaksjonsgruppe=Committed
+Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=9
+Fargeoverstyringer endret=11
+Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T09:55:08.5680507+01:00
+Synk FOB_FysiskMerke=FOB_Merkestreng i KS Trekkerør alle K5B; kandidater=25; allerede lik=33; hoppet over=0
+Resultat=utført og etterkontrollert; endret=25; ElementId=14792685,14792687,14792689,14794421,14794924,14795145,14795249,14795251,14795300,14795318,14795335,14798332,14798357,14798395,14798451,14798517,14798686,14799658,14800796,14800866,14800876,15248526,15248541,15248755,15248763
+2026-12-03T09:56:07.9783201+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=c588c784a5b84503a1bfaeccdac6bbf4; representant ElementId=14799798; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d3b6; merke=BYG201-460-TRR-117
+Medlemmer i markeringen=3; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=8; oppdaterte fargeoverstyringer=2
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095607_978.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095607_978.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:56:17.1478572+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=f5175ccee4cb449f89b6d7cbb3d17596; representant ElementId=14799798; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d3b6; merke=BYG201-460-TRR-117
+Medlemmer i markeringen=3; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=8; oppdaterte fargeoverstyringer=2
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095617_147.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095617_147.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:56:17.1478572+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=f5175ccee4cb449f89b6d7cbb3d17596; representant ElementId=14799798; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d3b6; merke=BYG201-460-TRR-117
+Medlemmer i markeringen=3; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=8; oppdaterte fargeoverstyringer=2
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095617_147.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095617_147.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+Transaksjon=Committed
+Transaksjonsgruppe=Committed
+Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=3
+Fargeoverstyringer endret=2
+Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T09:57:07.3767739+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=f4cdfefbdfea442199ac0814559d68ea; representant ElementId=14800493; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d; merke=BYG201-460-TRR-118
+Medlemmer i markeringen=5; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=4; oppdaterte fargeoverstyringer=4
+Modus=forhåndsvisning
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095707_376.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095707_376.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:57:15.5538347+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=57e5b002b47247a9b46f4f94058965ce; representant ElementId=14800493; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d; merke=BYG201-460-TRR-118
+Medlemmer i markeringen=5; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=4; oppdaterte fargeoverstyringer=4
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095715_553.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095715_553.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+2026-12-03T09:57:15.5538347+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Omfang=valgt strekk; bare OST_Conduit, FOB_Entreprise=K5B, Size >= 50 mm.
+Fasit=D:\Revit\Python\Revit_BIM_Agent\config\BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx; ID og FOB_Merkestreng leses fra samme modellfiltrerte rad.
+Rute=57e5b002b47247a9b46f4f94058965ce; representant ElementId=14800493; UniqueId=24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d; merke=BYG201-460-TRR-118
+Medlemmer i markeringen=5; manglende merke/romverdier fylles; eksisterende konflikter blokkerer.
+Rødt avviksvarsel i aktivt view=4; oppdaterte fargeoverstyringer=4
+Modus=utføring
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk 20261203_095715_553.xlsx
+Skriveplan=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 trekkerørsstrekk skriveplan 20261203_095715_553.tsv
+Register=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.json
+Transaksjon=Committed
+Transaksjonsgruppe=Committed
+Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer=5
+Fargeoverstyringer endret=4
+Gjeldende Excel-liste=D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+2026-12-03T12:18:21.0163056+01:00
+Fargelegging aktivt view=KS Trekkerør alle K5B; kandidater=58; røde=13; endres=3 (rør 3, fittings 0)
+Resultat=utført og etterkontrollert
+2026-12-03T13:54:13.9639683+01:00
+Fargelegging aktivt view=KS Trekkerør alle K5B; kandidater=58; røde=13; endres=3 (rør 3, fittings 0)
+Resultat=utført og etterkontrollert
+Excel-liste oppdatert: godkjente strekk=3, avklaring kreves=3
+2026-12-04T07:30:12.8234447+01:00
+Fargelegging aktivt view=KS Trekkerør alle K5B; kandidater=58; røde=12; endres=1 (rør 1, fittings 0)
+Resultat=utført og etterkontrollert
+Excel-liste oppdatert: godkjente strekk=4, avklaring kreves=2
+2026-12-04T07:45:04.5357792+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Handling=SyncRegisteredRoutes; modus=forhåndsvisning
+Registrerte, synlige medlemmer=32; parameterverdier som endres=7; fargeoverstyringer som endres=5; hoppet over=0
+Occurrence-ID, FOB_FysiskMerke, connectorer og gruppemedlemskap endres ikke.
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 registersynk 20261204_074504_535.xlsx
+Skriveplan opprettet; modellen og registeret er uendret.
+2026-12-04T07:46:01.1866275+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Handling=SyncRegisteredRoutes; modus=forhåndsvisning
+Registrerte, synlige medlemmer=32; parameterverdier som endres=7; fargeoverstyringer som endres=5; hoppet over=0
+Occurrence-ID, FOB_FysiskMerke, connectorer og gruppemedlemskap endres ikke.
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 registersynk 20261204_074601_186.xlsx
+Skriveplan opprettet; modellen og registeret er uendret.
+2026-12-04T07:46:26.4156052+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Handling=SyncRegisteredRoutes; modus=utføring
+Registrerte, synlige medlemmer=32; parameterverdier som endres=7; fargeoverstyringer som endres=5; hoppet over=0
+Occurrence-ID, FOB_FysiskMerke, connectorer og gruppemedlemskap endres ikke.
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 registersynk 20261204_074626_415.xlsx
+Transaksjon=Committed
+Resultat=utført og etterkontrollert; parameterverdier endret=7; fargeoverstyringer endret=5; 6 godkjente strekk; 0 krever avklaring.
+Excel-liste oppdatert: D:\Revit\Python\Revit_BIM_Agent\config\Rule17ConduitRoutes.xlsx
+ElementId=13602946; RouteId=c4cc62e254dd4fc6b7c2c19537efba6f; endret=; occurrence=665862; connectors=gjensidig registrert=; gjensidig annet=
+ElementId=16076641; RouteId=c4cc62e254dd4fc6b7c2c19537efba6f; endret=; occurrence=0; connectors=gjensidig registrert=; gjensidig annet=
+ElementId=13603153; RouteId=d9cff3194b75407fb80b189c9270cfde; endret=; occurrence=665863; connectors=gjensidig registrert=; gjensidig annet=
+ElementId=16076758; RouteId=d9cff3194b75407fb80b189c9270cfde; endret=FOB_Merkestreng,Romnavn,dRofus_RoomfunctionNo; occurrence=665950; connectors=gjensidig registrert=; gjensidig annet=; OBS: Occurrence-ID 665950 samsvarer ikke med registermerket; occurrence-ID beholdes uendret.
+ElementId=14794421; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14795251,14795335; gjensidig annet=
+ElementId=14794575; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=813327; connectors=gjensidig registrert=14795249,14795251; gjensidig annet=
+ElementId=14794924; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14795300; gjensidig annet=
+ElementId=14795145; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14795249,14795300; gjensidig annet=
+ElementId=14795249; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14794575,14795145; gjensidig annet=
+ElementId=14795251; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14794421,14794575; gjensidig annet=
+ElementId=14795300; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14794924,14795145; gjensidig annet=
+ElementId=14795318; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14795335; gjensidig annet=
+ElementId=14795335; RouteId=939b37a9b59e4863adec73f195557ad1; endret=; occurrence=0; connectors=gjensidig registrert=14794421,14795318; gjensidig annet=
+ElementId=14798332; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798451; gjensidig annet=
+ElementId=14798357; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798395,14798451; gjensidig annet=
+ElementId=14798381; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=813326; connectors=gjensidig registrert=14798395,14798686; gjensidig annet=
+ElementId=14798395; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798357,14798381; gjensidig annet=
+ElementId=14798451; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798332,14798357; gjensidig annet=
+ElementId=14798517; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798686; gjensidig annet=
+ElementId=14798686; RouteId=a3ccc44aaedf43f4944f1d7798b36cd4; endret=; occurrence=0; connectors=gjensidig registrert=14798381,14798517; gjensidig annet=
+ElementId=14799658; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14800796,15248541; gjensidig annet=
+ElementId=14800463; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=813329; connectors=gjensidig registrert=14800796; gjensidig annet=
+ElementId=14800796; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14799658,14800463; gjensidig annet=
+ElementId=14800866; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14800876; gjensidig annet=
+ElementId=14800876; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14800866,15248755; gjensidig annet=
+ElementId=15248526; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=15248541,15248763; gjensidig annet=
+ElementId=15248541; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14799658,15248526; gjensidig annet=
+ElementId=15248755; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=14800876,15248763; gjensidig annet=
+ElementId=15248763; RouteId=f27e4e37a1924091a701dceef2da2899; endret=; occurrence=0; connectors=gjensidig registrert=15248526,15248755; gjensidig annet=
+ElementId=14799675; RouteId=f5175ccee4cb449f89b6d7cbb3d17596; endret=FOB_Merkestreng; occurrence=0; connectors=gjensidig registrert=14800783; gjensidig annet=
+ElementId=14799798; RouteId=f5175ccee4cb449f89b6d7cbb3d17596; endret=; occurrence=813330; connectors=gjensidig registrert=14800783; gjensidig annet=
+ElementId=14800783; RouteId=f5175ccee4cb449f89b6d7cbb3d17596; endret=FOB_Merkestreng,Romnavn,dRofus_RoomfunctionNo; occurrence=0; connectors=gjensidig registrert=14799675,14799798; gjensidig annet=
+2026-12-04T07:46:41.2200401+01:00
+Modell=Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt
+View=KS Trekkerør alle K5B; UniqueId=de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6
+Handling=SyncRegisteredRoutes; modus=forhåndsvisning
+Registrerte, synlige medlemmer=32; parameterverdier som endres=0; fargeoverstyringer som endres=0; hoppet over=0
+Occurrence-ID, FOB_FysiskMerke, connectorer og gruppemedlemskap endres ikke.
+Rapport=D:\Revit\Python\Revit_BIM_Agent\logs\reports\Regel 17 registersynk 20261204_074641_220.xlsx
+Skriveplan opprettet; modellen og registeret er uendret.

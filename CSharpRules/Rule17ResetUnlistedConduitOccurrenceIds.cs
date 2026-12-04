@@ -24,7 +24,7 @@ public sealed class Rule17ResetUnlistedConduitOccurrenceIds
     private const string WorkbookName = "BAS_FBU_DrofusConfirmedRoutes trekkeør.xlsx";
     private const string MarkHeader = "FOB_Merkestreng (Forekomst)";
     private const string OccurrenceHeader = "ID";
-    private const string StatusHeader = "Status: Kode";
+    private const string StatusHeader = "dRofus <-> Omega: Kode";
     private const string ExcludedStatusCode = "F6";
     private const string ModelHeaderFragment = "Modelnavn";
     private static readonly XNamespace Spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";

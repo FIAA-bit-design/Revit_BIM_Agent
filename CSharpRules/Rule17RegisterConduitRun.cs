@@ -54,6 +54,13 @@ public sealed class Rule17ConduitRouteMember
     public string Mark { get; set; } = "";
     public string RoomName { get; set; } = "";
     public string RoomNumber { get; set; } = "";
+    public int? ActiveViewOccurrenceId { get; set; }
+    public string? ActiveViewMark { get; set; }
+    public string? ActiveViewRoomName { get; set; }
+    public string? ActiveViewRoomNumber { get; set; }
+    public string? ActiveViewColor { get; set; }
+    public string? ActiveViewStatus { get; set; }
+    public DateTimeOffset? ActiveViewCheckedAt { get; set; }
 }
 
 public sealed class Rule17RegisterConduitRun
@@ -63,6 +70,7 @@ public sealed class Rule17RegisterConduitRun
     private const string ViewName = "KS Trekkerør alle K5B";
     private const string Enterprise = "K5B";
     private const string MarkParameter = "FOB_Merkestreng";
+    private const string PhysicalMarkParameter = "FOB_FysiskMerke";
     private const string OccurrenceParameter = "drofus_occurrence_id";
     private const string RoomNameParameter = "Romnavn";
     private const string RoomNumberParameter = "dRofus_RoomfunctionNo";
@@ -79,14 +87,23 @@ public sealed class Rule17RegisterConduitRun
         Parameter MarkParameter,
         Parameter RoomNameParameter,
         Parameter RoomNumberParameter,
+        Parameter? PhysicalParameter,
         string BeforeMark,
         string BeforeRoomName,
         string BeforeRoomNumber,
+        string BeforePhysical,
         Rule17ConduitRunMemberPlan Values,
         HashSet<string> ChangedParameters);
 
+    private sealed record RegisteredRouteSyncPlan(
+        string RouteId,
+        MemberPlan Member,
+        string ConnectorSummary,
+        string OccurrenceWarning);
+
     private sealed record ColorPlan(Element Element, bool HasIssue, string Issue, bool NeedsChange,
         Rule17ColorOverride? Ownership, bool WantsGrey);
+    private sealed record RegistryReconciliation(int ApprovedRoutes, int RoutesNeedingReview, int RefreshedMembers);
     private static readonly Color AlertRed = new(255, 0, 0);
     private static readonly Color OkGray = new(128, 128, 128);
 
@@ -181,7 +198,7 @@ public sealed class Rule17RegisterConduitRun
         Rule17ConduitRoute? existingRoute = FindOverlappingRoute(registry, selectedUniqueIds);
         if (existingRoute is not null)
         {
-            ValidateExistingRoute(document, existingRoute, fasit);
+            ValidateExistingRoute(document, existingRoute);
             if (!selectedUniqueIds.Contains(existingRoute.RepresentativeUniqueId))
                 throw new InvalidOperationException(
                     "En eksisterende rute kan bare utvides når dens representant er med som markeringens anker.");
@@ -232,10 +249,11 @@ public sealed class Rule17RegisterConduitRun
             if (values.WriteMark) changed.Add(MarkParameter);
             if (values.WriteRoomName) changed.Add(RoomNameParameter);
             if (values.WriteRoomNumber) changed.Add(RoomNumberParameter);
+            if (!StringComparer.Ordinal.Equals(member.Physical, values.Mark)) changed.Add(PhysicalMarkParameter);
             return new MemberPlan(member.Element, member.OccurrenceId,
                 member.Element.UniqueId == representative.Element.UniqueId,
-                member.MarkParameter, member.RoomNameParameter, member.RoomNumberParameter,
-                member.Mark, member.RoomName, member.RoomNumber, values, changed);
+                member.MarkParameter, member.RoomNameParameter, member.RoomNumberParameter, member.PhysicalParameter,
+                member.Mark, member.RoomName, member.RoomNumber, member.Physical, values, changed);
         }).ToArray();
 
         foreach (MemberPlan plan in memberPlans)
@@ -250,7 +268,9 @@ public sealed class Rule17RegisterConduitRun
                 || plan.ChangedParameters.Contains(RoomNumberParameter)
                     && plan.RoomNumberParameter.IsReadOnly
                 || plan.ChangedParameters.Contains(MarkParameter)
-                    && plan.MarkParameter.IsReadOnly)
+                    && plan.MarkParameter.IsReadOnly
+                || plan.ChangedParameters.Contains(PhysicalMarkParameter)
+                    && (plan.PhysicalParameter is null || plan.PhysicalParameter.IsReadOnly))
                 throw new InvalidOperationException("Et målparameter er skrivebeskyttet på ElementId "
                     + plan.Element.Id.Value + ".");
             bool changesRoom = plan.ChangedParameters.Contains(RoomNameParameter)
@@ -286,6 +306,7 @@ public sealed class Rule17RegisterConduitRun
         Rule17ConduitRouteRegistry plannedRegistry = CloneRegistry(registry);
         UpsertRoute(plannedRegistry, plannedRoute);
         UpdateColorOverrideRegistry(plannedRegistry, colorPlans);
+        RegistryReconciliation reconciliation = new(0, plannedRegistry.Routes.Count, 0);
         ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
 
         string stamp = now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
@@ -378,6 +399,10 @@ public sealed class Rule17RegisterConduitRun
                         && !plan.MarkParameter.Set(plan.Values.Mark))
                         throw new InvalidOperationException("FOB_Merkestreng ble ikke skrevet på ElementId "
                             + plan.Element.Id.Value + ".");
+                    if (plan.ChangedParameters.Contains(PhysicalMarkParameter)
+                        && (plan.PhysicalParameter is null || !plan.PhysicalParameter.Set(plan.Values.Mark)))
+                        throw new InvalidOperationException("FOB_FysiskMerke ble ikke skrevet på ElementId "
+                            + plan.Element.Id.Value + ".");
                     if (plan.ChangedParameters.Contains(RoomNameParameter)
                         && !plan.RoomNameParameter.Set(plan.Values.RoomName))
                         throw new InvalidOperationException("Romnavn ble ikke skrevet på ElementId "
@@ -399,6 +424,9 @@ public sealed class Rule17RegisterConduitRun
                     token.ThrowIfCancellationRequested();
                     ApplyColorPlan(view, plan, solidFillPatternId);
                 }
+                reconciliation = ReconcileRegisteredRouteSnapshots(document, view, plannedRegistry,
+                    colorCandidates, colorPlans, fasit, now, token);
+                ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
 
                 TransactionStatus transactionStatus = transaction.Commit();
                 history.Add("Transaksjon=" + transactionStatus);
@@ -442,10 +470,16 @@ public sealed class Rule17RegisterConduitRun
             history.Add("Resultat=registrert og etterkontrollert; nye/oppdaterte rutemedlemmer="
                 + memberPlans.Length.ToString(CultureInfo.InvariantCulture));
             history.Add("Fargeoverstyringer endret=" + changedColorCount.ToString(CultureInfo.InvariantCulture));
+            history.Add("Avstemming=" + reconciliation.ApprovedRoutes.ToString(CultureInfo.InvariantCulture)
+                + " godkjente strekk; " + reconciliation.RoutesNeedingReview.ToString(CultureInfo.InvariantCulture)
+                + " krever avklaring; " + reconciliation.RefreshedMembers.ToString(CultureInfo.InvariantCulture)
+                + " medlemsstatus oppdatert.");
             history.Add("Gjeldende Excel-liste=" + currentListPath);
             AppendHistory(historyPath, history);
             return "Regel 17 trekkerørsstrekk utført og etterkontrollert: " + memberPlans.Length
                 + " markerte medlemmer, " + colorPlans.Count(plan => plan.HasIssue) + " røde avviksvarsler; "
+                + reconciliation.ApprovedRoutes.ToString(CultureInfo.InvariantCulture) + " godkjente strekk, "
+                + reconciliation.RoutesNeedingReview.ToString(CultureInfo.InvariantCulture) + " krever avklaring; "
                 + "rapport " + reportPath + "; register " + registryPath + "; Excel-liste " + currentListPath + ".";
         }
         catch (Exception exception)
@@ -538,6 +572,646 @@ public sealed class Rule17RegisterConduitRun
         }
     }
 
+    // Legger bare på avviksfarger (rødt/grått) i aktivt view uten markering og uten å endre parameterverdier.
+    public string ColorActiveView(UIApplication ui, Document? document, CancellationToken token, bool apply, string workspaceRoot)
+    {
+        ArgumentNullException.ThrowIfNull(ui);
+        if (document is null || ui.ActiveUIDocument?.Document.PathName != ModelPath
+            || !string.Equals(document.Title, ModelTitle, StringComparison.Ordinal)
+            || !string.Equals(document.PathName, ModelPath, StringComparison.Ordinal))
+            throw new InvalidOperationException("Fargelegging støtter bare den bekreftede BAS FBU-modellen.");
+        View view = ui.ActiveUIDocument.ActiveView;
+        if (!string.Equals(view.Name, ViewName, StringComparison.Ordinal) || view.IsTemplate
+            || view.IsTemporaryHideIsolateActive())
+            throw new InvalidOperationException(
+                "Fargelegging krever det aktive, ikke-temporære viewet " + ViewName + ".");
+        if (document.IsWorkshared
+            && WorksharingUtils.GetCheckoutStatus(document, view.Id) == CheckoutStatus.OwnedByOtherUser)
+            throw new InvalidOperationException("Aktivt view eies av en annen bruker; fargene ble ikke endret.");
+
+        string root = ResolveWorkspaceRoot(workspaceRoot);
+        IReadOnlyDictionary<int, string> fasit = Rule17ResetUnlistedConduitOccurrenceIds.ReadConfirmedOccurrencePairs(
+            Path.Combine(root, "config", WorkbookName), ModelTitle);
+        string registryPath = Path.Combine(root, "config", "Rule17ConduitRoutes.json");
+        string historyPath = Path.Combine(root, "logs", "history", HistoryName);
+        Directory.CreateDirectory(Path.GetDirectoryName(registryPath)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(historyPath)!);
+        using var registryLock = new FileStream(registryPath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        Rule17ConduitRouteRegistry registry = LoadRegistry(registryPath, document.PathName, view.UniqueId);
+        Element[] candidates = new FilteredElementCollector(document, view.Id)
+            .WherePasses(new ElementMulticategoryFilter(new[] { BuiltInCategory.OST_Conduit, BuiltInCategory.OST_ConduitFitting }))
+            .WhereElementIsNotElementType()
+            .Where(element => !element.IsHidden(view))
+            .OrderBy(element => element.Id.Value)
+            .ToArray();
+        ColorPlan[] plans = CreateColorPlans(document, view, candidates, fasit, Array.Empty<MemberPlan>(), registry, token);
+        ColorPlan[] changes = plans.Where(plan => plan.NeedsChange).ToArray();
+        string summary = "kandidater=" + plans.Length + "; røde=" + plans.Count(plan => plan.HasIssue)
+            + "; endres=" + changes.Length + " (rør " + changes.Count(plan => plan.Element.Category?.Id.Value == ConduitCategoryId)
+            + ", fittings " + changes.Count(plan => plan.Element.Category?.Id.Value != ConduitCategoryId) + ")";
+        if (!apply) return "Regel 17 fargelegging forhåndsvist: " + summary + ".";
+
+        string originalRegistry = File.Exists(registryPath) ? File.ReadAllText(registryPath, Encoding.UTF8) : string.Empty;
+        Rule17ConduitRouteRegistry plannedRegistry = CloneRegistry(registry);
+        UpdateColorOverrideRegistry(plannedRegistry, plans);
+        ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
+        var fingerprints = candidates.ToDictionary(element => element.Id.Value,
+            element => Rule17FillConduitFittingRoomInformation.Fingerprint(element, null));
+        HashSet<long> beforeIds = GetElementIds(document);
+        ElementId solidFillPatternId = FindSolidFillPatternId(document);
+        var history = new List<string>
+        {
+            DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture),
+            "Fargelegging aktivt view=" + view.Name + "; " + summary
+        };
+        using var group = new TransactionGroup(document, "Regel 17 avviksfarger i aktivt view");
+        if (group.Start() != TransactionStatus.Started)
+            throw new InvalidOperationException("Transaksjonsgruppen kunne ikke startes.");
+        try
+        {
+            using (var transaction = new Transaction(document, "Legg på avviksfarger"))
+            {
+                if (transaction.Start() != TransactionStatus.Started)
+                    throw new InvalidOperationException("Transaksjonen kunne ikke startes.");
+                transaction.SetFailureHandlingOptions(transaction.GetFailureHandlingOptions()
+                    .SetClearAfterRollback(true).SetFailuresPreprocessor(new RejectFailures(history)));
+                foreach (ColorPlan plan in changes)
+                {
+                    token.ThrowIfCancellationRequested();
+                    ApplyColorPlan(view, plan, solidFillPatternId);
+                }
+                TransactionStatus status = transaction.Commit();
+                if (status != TransactionStatus.Committed)
+                    throw new InvalidOperationException("Fargetransaksjonen ble ikke committed: " + status + ".");
+            }
+            VerifyColorWrites(view, plans);
+            foreach (Element element in candidates)
+                if (document.GetElement(element.Id) is not Element current
+                    || fingerprints[element.Id.Value] != Rule17FillConduitFittingRoomInformation.Fingerprint(current, null))
+                    throw new InvalidOperationException("Utilsiktet parameter-/geometriendring på ElementId " + element.Id.Value + ".");
+            if (!beforeIds.SetEquals(GetElementIds(document)))
+                throw new InvalidOperationException("Elementutvalget ble endret under fargeleggingen.");
+            RegistryReconciliation reconciliation = ReconcileRegisteredRouteSnapshots(
+                document, view, plannedRegistry, candidates, plans, fasit, DateTimeOffset.Now, token);
+            ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
+            SaveRegistryAtomic(registryPath, plannedRegistry, originalRegistry);
+            if (group.Assimilate() != TransactionStatus.Committed)
+                throw new InvalidOperationException("Transaksjonsgruppen ble ikke committed.");
+            history.Add("Resultat=utført og etterkontrollert");
+            string listStatus;
+            try
+            {
+                WriteCurrentRegistryWorkbook(Path.Combine(root, "config", "Rule17ConduitRoutes.xlsx"), plannedRegistry);
+                listStatus = "Excel-liste oppdatert: godkjente strekk="
+                    + reconciliation.ApprovedRoutes.ToString(CultureInfo.InvariantCulture)
+                    + ", avklaring kreves=" + reconciliation.RoutesNeedingReview.ToString(CultureInfo.InvariantCulture);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                listStatus = "Excel-listen ble ikke oppdatert: " + exception.Message;
+            }
+            history.Add(listStatus);
+            AppendHistory(historyPath, history);
+            return "Regel 17 fargelegging utført og etterkontrollert: " + summary + "; " + listStatus + ".";
+        }
+        catch (Exception exception)
+        {
+            history.Add("FEIL: " + exception.Message);
+            if (group.GetStatus() == TransactionStatus.Started) history.Add("Rollback=" + group.RollBack());
+            try { AppendHistory(historyPath, history); } catch (IOException) { }
+            throw;
+        }
+    }
+
+    public string SyncRegisteredRoutes(
+        UIApplication ui, Document? document, CancellationToken token, bool apply, string workspaceRoot)
+    {
+        ArgumentNullException.ThrowIfNull(ui);
+        if (document is null || ui.ActiveUIDocument?.Document.PathName != ModelPath
+            || !string.Equals(document.Title, ModelTitle, StringComparison.Ordinal)
+            || !string.Equals(document.PathName, ModelPath, StringComparison.Ordinal))
+            throw new InvalidOperationException("Registersynkronisering støtter bare den bekreftede BAS FBU-modellen.");
+
+        View view = ui.ActiveUIDocument.ActiveView;
+        if (!string.Equals(view.Name, ViewName, StringComparison.Ordinal) || view.IsTemplate
+            || view.IsTemporaryHideIsolateActive())
+            throw new InvalidOperationException(
+                "Registersynkronisering krever det aktive, ikke-temporære viewet " + ViewName + ".");
+        if (document.IsWorkshared
+            && WorksharingUtils.GetCheckoutStatus(document, view.Id) == CheckoutStatus.OwnedByOtherUser)
+            throw new InvalidOperationException("Aktivt view eies av en annen bruker; registersynkronisering ble ikke utført.");
+
+        string root = ResolveWorkspaceRoot(workspaceRoot);
+        string workbookPath = Path.Combine(root, "config", WorkbookName);
+        IReadOnlyDictionary<int, string> fasit =
+            Rule17ResetUnlistedConduitOccurrenceIds.ReadConfirmedOccurrencePairs(workbookPath, ModelTitle);
+        IReadOnlySet<string> confirmedMarks = fasit.Values.ToHashSet(StringComparer.Ordinal);
+        string registryPath = Path.Combine(root, "config", "Rule17ConduitRoutes.json");
+        string currentListPath = Path.Combine(root, "config", "Rule17ConduitRoutes.xlsx");
+        string reportDirectory = Path.Combine(root, "logs", "reports");
+        string historyPath = Path.Combine(root, "logs", "history", HistoryName);
+        Directory.CreateDirectory(Path.GetDirectoryName(registryPath)!);
+        Directory.CreateDirectory(reportDirectory);
+        Directory.CreateDirectory(Path.GetDirectoryName(historyPath)!);
+        using var registryLock = new FileStream(
+            registryPath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+        Rule17ConduitRouteRegistry registry = LoadRegistry(registryPath, document.PathName, view.UniqueId);
+        string? originalRegistry = File.Exists(registryPath) ? File.ReadAllText(registryPath, Encoding.UTF8) : null;
+        Element[] candidates = new FilteredElementCollector(document, view.Id)
+            .WherePasses(new ElementMulticategoryFilter(
+                new[] { BuiltInCategory.OST_Conduit, BuiltInCategory.OST_ConduitFitting }))
+            .WhereElementIsNotElementType()
+            .Where(element => !element.IsHidden(view))
+            .OrderBy(element => element.Id.Value)
+            .ToArray();
+        var visibleByUniqueId = candidates.ToDictionary(element => element.UniqueId, StringComparer.Ordinal);
+        var routePlans = new List<RegisteredRouteSyncPlan>();
+        var skipped = new List<string>();
+        var beforeIds = GetElementIds(document);
+
+        foreach (Rule17ConduitRoute route in registry.Routes)
+        {
+            token.ThrowIfCancellationRequested();
+            var routeMemberIds = route.Members.Select(member => member.ElementId).ToHashSet();
+            foreach (Rule17ConduitRouteMember member in route.Members)
+            {
+                token.ThrowIfCancellationRequested();
+                if (!visibleByUniqueId.TryGetValue(member.UniqueId, out Element? element))
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId + ": ikke synlig i aktivt view");
+                    continue;
+                }
+                if (element.Id.Value != member.ElementId || !IsConduitOrFitting(element)
+                    || !TryReadSingleString(element, "FOB_Entreprise", out string enterprise)
+                    || !StringComparer.Ordinal.Equals(enterprise, Enterprise)
+                    || !TryReadSingleString(element, "Size", out string size)
+                    || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(size))
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId
+                        + ": identitet eller K5B/Size-omfang avviker");
+                    continue;
+                }
+                if (!Rule17ConduitRunPolicy.IsFasitConfirmedMark(route.Mark, confirmedMarks))
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId
+                        + ": registermerket finnes ikke i gjeldende fasit: " + route.Mark);
+                    continue;
+                }
+
+                Parameter markParameter;
+                Parameter roomNameParameter;
+                Parameter roomNumberParameter;
+                int occurrenceId;
+                try
+                {
+                    markParameter = GetStringInstanceParameter(element, MarkParameter);
+                    roomNameParameter = GetStringInstanceParameter(element, RoomNameParameter);
+                    roomNumberParameter = GetStringInstanceParameter(element, RoomNumberParameter);
+                    occurrenceId = ReadOccurrenceId(element);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId + ": " + exception.Message);
+                    continue;
+                }
+
+                string currentMark = markParameter.AsString() ?? string.Empty;
+                string currentRoomName = roomNameParameter.AsString() ?? string.Empty;
+                string currentRoomNumber = roomNumberParameter.AsString() ?? string.Empty;
+                Parameter? physicalParameter = TryGetStringInstanceParameter(element, PhysicalMarkParameter);
+                string currentPhysical = physicalParameter?.AsString() ?? string.Empty;
+                Rule17ConduitRunMemberPlan values = Rule17ConduitRunPolicy.PlanMember(
+                    currentMark, currentRoomName, currentRoomNumber,
+                    route.Mark, member.RoomName, member.RoomNumber);
+                if (HasRoomInformationIssue(element, values.RoomName, values.RoomNumber))
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId
+                        + ": registerets romverdier er ugyldige for elementet");
+                    continue;
+                }
+
+                var changedParameters = new HashSet<string>(StringComparer.Ordinal);
+                if (values.WriteMark) changedParameters.Add(MarkParameter);
+                if (values.WriteRoomName) changedParameters.Add(RoomNameParameter);
+                if (values.WriteRoomNumber) changedParameters.Add(RoomNumberParameter);
+                if (changedParameters.Contains(MarkParameter) && markParameter.IsReadOnly
+                    || changedParameters.Contains(RoomNameParameter) && roomNameParameter.IsReadOnly
+                    || changedParameters.Contains(RoomNumberParameter) && roomNumberParameter.IsReadOnly)
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId + ": et målparameter er skrivebeskyttet");
+                    continue;
+                }
+                if ((values.WriteRoomName || values.WriteRoomNumber) && occurrenceId > 0)
+                {
+                    IList<Parameter> roomLocks = element.GetParameters(RoomLockParameter);
+                    if (roomLocks.Count != 1 || roomLocks[0].StorageType != StorageType.Integer
+                        || roomLocks[0].Element.Id != element.Id || roomLocks[0].AsInteger() != 0)
+                    {
+                        skipped.Add(route.RouteId + "/" + member.ElementId
+                            + ": romrelasjonen er låst, mangler eller er ugyldig");
+                        continue;
+                    }
+                }
+                if (document.IsWorkshared
+                    && WorksharingUtils.GetCheckoutStatus(document, element.Id) == CheckoutStatus.OwnedByOtherUser)
+                {
+                    skipped.Add(route.RouteId + "/" + member.ElementId + ": elementet eies av en annen bruker");
+                    continue;
+                }
+
+                string occurrenceWarning = string.Empty;
+                if (occurrenceId > 0
+                    && (!fasit.TryGetValue(occurrenceId, out string? occurrenceMark)
+                        || !StringComparer.Ordinal.Equals(occurrenceMark, route.Mark)))
+                {
+                    occurrenceWarning = "Occurrence-ID " + occurrenceId.ToString(CultureInfo.InvariantCulture)
+                        + " samsvarer ikke med registermerket; occurrence-ID beholdes uendret.";
+                }
+                MemberPlan plan = new(element, occurrenceId,
+                    StringComparer.Ordinal.Equals(member.UniqueId, route.RepresentativeUniqueId),
+                    markParameter, roomNameParameter, roomNumberParameter,
+                    physicalParameter, currentMark, currentRoomName, currentRoomNumber,
+                    currentPhysical, values, changedParameters);
+                routePlans.Add(new RegisteredRouteSyncPlan(route.RouteId, plan,
+                    DescribeRegisteredRouteConnections(element, routeMemberIds), occurrenceWarning));
+            }
+        }
+
+        MemberPlan[] memberPlans = routePlans.Select(plan => plan.Member).ToArray();
+        ColorPlan[] colorPlans = CreateColorPlans(
+            document, view, candidates, fasit, memberPlans, registry, token);
+        int parameterWriteCount = memberPlans.Sum(plan => plan.ChangedParameters.Count);
+        int colorChangeCount = colorPlans.Count(plan => plan.NeedsChange);
+        DateTimeOffset now = DateTimeOffset.Now;
+        string stamp = now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
+        string reportPath = Path.Combine(reportDirectory, "Regel 17 registersynk " + stamp + ".xlsx");
+        if (File.Exists(reportPath))
+            throw new IOException("Regel 17-registersynkrapport finnes allerede: " + reportPath);
+
+        var history = new List<string>
+        {
+            now.ToString("O", CultureInfo.InvariantCulture),
+            "Modell=" + ModelPath,
+            "View=" + view.Name + "; UniqueId=" + view.UniqueId,
+            "Handling=SyncRegisteredRoutes; modus=" + (apply ? "utføring" : "forhåndsvisning"),
+            "Registrerte, synlige medlemmer=" + memberPlans.Length.ToString(CultureInfo.InvariantCulture)
+                + "; parameterverdier som endres=" + parameterWriteCount.ToString(CultureInfo.InvariantCulture)
+                + "; fargeoverstyringer som endres=" + colorChangeCount.ToString(CultureInfo.InvariantCulture)
+                + "; hoppet over=" + skipped.Count.ToString(CultureInfo.InvariantCulture),
+            "Occurrence-ID, FOB_FysiskMerke, connectorer og gruppemedlemskap endres ikke.",
+            "Rapport=" + reportPath
+        };
+        WriteRegisteredRouteSyncReport(reportPath, routePlans, skipped, colorPlans, view, "Forhåndsvisning");
+        if (!apply)
+        {
+            history.Add("Skriveplan opprettet; modellen og registeret er uendret.");
+            AppendHistory(historyPath, history);
+            return "Regel 17 registersynk forhåndsvist: " + memberPlans.Length + " synlige registrerte medlemmer; "
+                + parameterWriteCount + " parameterverdier og " + colorChangeCount
+                + " fargeoverstyringer planlagt; hoppet over " + skipped.Count + "; rapport " + reportPath + ".";
+        }
+
+        var plannedRegistry = CloneRegistry(registry);
+        var allowedParameters = memberPlans.ToDictionary(
+            plan => plan.Element.Id.Value, plan => plan.ChangedParameters);
+        var fingerprints = candidates.ToDictionary(element => element.Id.Value,
+            element => Rule17FillConduitFittingRoomInformation.Fingerprint(
+                element, allowedParameters.GetValueOrDefault(element.Id.Value)));
+        var beforeHidden = candidates.ToDictionary(element => element.Id.Value, element => element.IsHidden(view));
+        ElementId solidFillPatternId = FindSolidFillPatternId(document);
+        using var group = new TransactionGroup(document, "Avstem registrerte trekkerørsstrekk mot aktivt view");
+        if (group.Start() != TransactionStatus.Started)
+            throw new InvalidOperationException("Transaksjonsgruppen for registersynkronisering kunne ikke startes.");
+
+        var unexpectedChanges = new HashSet<long>();
+        HashSet<long> observedIds = fingerprints.Keys.Append(view.Id.Value).ToHashSet();
+        void Changed(object? sender, Autodesk.Revit.DB.Events.DocumentChangedEventArgs args)
+        {
+            if (!args.GetDocument().Equals(document)) return;
+            foreach (ElementId id in args.GetModifiedElementIds())
+                if (!observedIds.Contains(id.Value)) unexpectedChanges.Add(id.Value);
+            foreach (ElementId id in args.GetAddedElementIds()) unexpectedChanges.Add(id.Value);
+            foreach (ElementId id in args.GetDeletedElementIds()) unexpectedChanges.Add(id.Value);
+        }
+        void Dialog(object? sender, DialogBoxShowingEventArgs args)
+        {
+            if (args is not TaskDialogShowingEventArgs task) return;
+            string normalized = new(task.Message.Where(char.IsLetterOrDigit).ToArray());
+            normalized = normalized.ToLowerInvariant();
+            if (normalized.Contains("tryingtocheckoutalargenumberofelements", StringComparison.Ordinal))
+            {
+                bool accepted = args.OverrideResult((int)TaskDialogResult.CommandLink1);
+                history.Add("WORKSHARING: " + Clean(task.Message[..Math.Min(task.Message.Length, 500)]
+                    + "; CommandLink1-accepted=" + accepted.ToString(CultureInfo.InvariantCulture)));
+            }
+        }
+
+        ui.DialogBoxShowing += Dialog;
+        ui.Application.DocumentChanged += Changed;
+        RegistryBackup? registryBackup = null;
+        bool registryPersisted = false;
+        bool modelCommittedAndVerified = false;
+        try
+        {
+            using (var transaction = new Transaction(document, "Synkroniser registrerte verdier og farger"))
+            {
+                if (transaction.Start() != TransactionStatus.Started)
+                    throw new InvalidOperationException("Registersynkroniseringstransaksjonen kunne ikke startes.");
+                transaction.SetFailureHandlingOptions(transaction.GetFailureHandlingOptions()
+                    .SetClearAfterRollback(true).SetFailuresPreprocessor(new RejectFailures(history)));
+                foreach (RegisteredRouteSyncPlan routePlan in routePlans)
+                {
+                    token.ThrowIfCancellationRequested();
+                    VerifyRegisteredRouteMember(ui, document, view, routePlan.Member);
+                    MemberPlan plan = routePlan.Member;
+                    if (plan.ChangedParameters.Contains(MarkParameter) && !plan.MarkParameter.Set(plan.Values.Mark))
+                        throw new InvalidOperationException("FOB_Merkestreng ble ikke skrevet på ElementId "
+                            + plan.Element.Id.Value + ".");
+                    if (plan.ChangedParameters.Contains(RoomNameParameter)
+                        && !plan.RoomNameParameter.Set(plan.Values.RoomName))
+                        throw new InvalidOperationException("Romnavn ble ikke skrevet på ElementId "
+                            + plan.Element.Id.Value + ".");
+                    if (plan.ChangedParameters.Contains(RoomNumberParameter)
+                        && !plan.RoomNumberParameter.Set(plan.Values.RoomNumber))
+                        throw new InvalidOperationException("dRofus_RoomfunctionNo ble ikke skrevet på ElementId "
+                            + plan.Element.Id.Value + ".");
+                }
+
+                colorPlans = CreateColorPlans(document, view, candidates, fasit, memberPlans, registry, token);
+                UpdateColorOverrideRegistry(plannedRegistry, colorPlans);
+                ElementId currentSolidFillPatternId = FindSolidFillPatternId(document);
+                foreach (ColorPlan plan in colorPlans.Where(plan => plan.NeedsChange))
+                {
+                    token.ThrowIfCancellationRequested();
+                    ApplyColorPlan(view, plan, currentSolidFillPatternId);
+                }
+                ReconcileRegisteredRouteSnapshots(
+                    document, view, plannedRegistry, candidates, colorPlans, fasit, now, token);
+                ValidateRegistry(plannedRegistry, document.PathName, view.UniqueId);
+                TransactionStatus transactionStatus = transaction.Commit();
+                history.Add("Transaksjon=" + transactionStatus);
+                if (transactionStatus != TransactionStatus.Committed)
+                    throw new InvalidOperationException("Registersynkroniseringstransaksjonen ble ikke committed.");
+                parameterWriteCount = memberPlans.Sum(plan => plan.ChangedParameters.Count);
+                colorChangeCount = colorPlans.Count(plan => plan.NeedsChange);
+            }
+
+            VerifyRegisteredRouteMemberWrites(routePlans);
+            VerifyColorWrites(view, colorPlans);
+            foreach (Element element in candidates)
+            {
+                if (document.GetElement(element.Id) is not Element current
+                    || !StringComparer.Ordinal.Equals(fingerprints[element.Id.Value],
+                        Rule17FillConduitFittingRoomInformation.Fingerprint(
+                            current, allowedParameters.GetValueOrDefault(element.Id.Value)))
+                    || current.IsHidden(view) != beforeHidden[element.Id.Value])
+                    throw new InvalidOperationException("Utilsiktet parameter-, geometri-, connector- eller synlighetsendring på ElementId "
+                        + element.Id.Value + ".");
+            }
+            if (!beforeIds.SetEquals(GetElementIds(document)))
+                throw new InvalidOperationException("Elementutvalget ble endret under registersynkroniseringen.");
+            unexpectedChanges.RemoveWhere(id => IsBenignFollowOnChange(document, new ElementId(id)));
+            if (unexpectedChanges.Count > 0)
+                throw new InvalidOperationException("Utilsiktede følgeendringer utenfor registersynkroniseringen: "
+                    + string.Join(",", unexpectedChanges.OrderBy(id => id)) + ".");
+
+            registryBackup = SaveRegistryAtomic(registryPath, plannedRegistry, originalRegistry);
+            registryPersisted = true;
+            if (group.Assimilate() != TransactionStatus.Committed)
+                throw new InvalidOperationException("Transaksjonsgruppen for registersynkronisering ble ikke committed.");
+            modelCommittedAndVerified = true;
+
+            RegistryReconciliation completed = GetRegistryReconciliation(plannedRegistry);
+            string listStatus;
+            try
+            {
+                WriteCurrentRegistryWorkbook(currentListPath, plannedRegistry);
+                listStatus = "Excel-liste oppdatert: " + currentListPath;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                listStatus = "Excel-listen ble ikke oppdatert: " + exception.Message;
+            }
+            WriteRegisteredRouteSyncReport(reportPath, routePlans, skipped, colorPlans, view,
+                "Utført og etterkontrollert");
+            history.Add("Resultat=utført og etterkontrollert; parameterverdier endret=" + parameterWriteCount
+                + "; fargeoverstyringer endret=" + colorChangeCount
+                + "; " + completed.ApprovedRoutes + " godkjente strekk; "
+                + completed.RoutesNeedingReview + " krever avklaring.");
+            history.Add(listStatus);
+            foreach (RegisteredRouteSyncPlan routePlan in routePlans)
+                history.Add("ElementId=" + routePlan.Member.Element.Id.Value + "; RouteId=" + routePlan.RouteId
+                    + "; endret=" + string.Join(",", routePlan.Member.ChangedParameters.OrderBy(value => value, StringComparer.Ordinal))
+                    + "; occurrence=" + routePlan.Member.OccurrenceId
+                    + "; connectors=" + routePlan.ConnectorSummary
+                    + (routePlan.OccurrenceWarning.Length == 0 ? "" : "; OBS: " + routePlan.OccurrenceWarning));
+            foreach (string item in skipped) history.Add("HOPPET OVER: " + item);
+            AppendHistory(historyPath, history);
+            return "Regel 17 registersynk utført og etterkontrollert: " + memberPlans.Length
+                + " synlige registrerte medlemmer; parameterverdier endret=" + parameterWriteCount
+                + "; fargeoverstyringer endret=" + colorChangeCount
+                + "; hoppet over=" + skipped.Count + "; " + completed.ApprovedRoutes
+                + " godkjente strekk, " + completed.RoutesNeedingReview + " krever avklaring; "
+                + listStatus + "; rapport " + reportPath + ".";
+        }
+        catch (Exception exception)
+        {
+            history.Add("FEIL: " + exception);
+            TransactionStatus groupState = group.GetStatus();
+            if (modelCommittedAndVerified || groupState == TransactionStatus.Committed)
+            {
+                history.Add("ETTER COMMIT: Modell og register er committed og etterkontrollert; rapportering feilet.");
+                try { AppendHistory(historyPath, history); }
+                catch (Exception logException)
+                {
+                    throw new AggregateException("Modell og register er committed, men rapportering og historikk feilet.",
+                        exception, logException);
+                }
+                throw new InvalidOperationException(
+                    "Modell og register er committed og etterkontrollert, men rapporteringen feilet.", exception);
+            }
+            if (groupState == TransactionStatus.Pending)
+            {
+                history.Add("TRANSAKSJONSGRUPPE PENDING: modelltilstanden er ikke bekreftet; registerbackup="
+                    + (registryBackup?.Path ?? "ingen"));
+                try { AppendHistory(historyPath, history); }
+                catch (Exception logException)
+                {
+                    throw new AggregateException("Transaksjonsgruppen står Pending, og hendelsen kunne ikke logges.",
+                        exception, logException);
+                }
+                throw new InvalidOperationException("Transaksjonsgruppen står Pending; modelltilstanden er ikke bekreftet. "
+                    + "Ikke kjør på nytt før Revit-tilstanden er kontrollert.", exception);
+            }
+            bool rollbackConfirmed = groupState == TransactionStatus.RolledBack;
+            if (groupState == TransactionStatus.Started)
+            {
+                TransactionStatus rollback = group.RollBack();
+                history.Add("Rollback=" + rollback);
+                if (rollback != TransactionStatus.RolledBack)
+                    throw new InvalidOperationException("Rollbackstatus er " + rollback
+                        + "; modelltilstanden er ikke bekreftet.", exception);
+                rollbackConfirmed = true;
+            }
+            if (!rollbackConfirmed)
+                throw new InvalidOperationException("Modellutfallet er ikke bekreftet; registeret ble ikke gjenopprettet.",
+                    exception);
+            if (registryPersisted)
+            {
+                try
+                {
+                    RestoreRegistry(registryPath, registryBackup!, originalRegistry);
+                    history.Add("Registeret ble gjenopprettet etter rollback.");
+                }
+                catch (Exception restoreException)
+                {
+                    throw new AggregateException("Modellen ble tilbakeført, men registeret kunne ikke gjenopprettes. "
+                        + "Bevar registerbackupen " + registryBackup?.Path + ".", exception, restoreException);
+                }
+            }
+            try { AppendHistory(historyPath, history); }
+            catch (Exception logException)
+            {
+                throw new AggregateException("Registersynkronisering feilet og historikken kunne ikke skrives.",
+                    exception, logException);
+            }
+            throw new InvalidOperationException("Registersynkronisering feilet; rollback ble bekreftet.", exception);
+        }
+        finally
+        {
+            ui.DialogBoxShowing -= Dialog;
+            ui.Application.DocumentChanged -= Changed;
+        }
+    }
+
+    // Setter FOB_FysiskMerke lik FOB_Merkestreng for synlige K5B-rør og fittings i aktivt view når merkestrengen er et fasitmerke.
+    public string SyncPhysicalMark(UIApplication ui, Document? document, CancellationToken token, bool apply, string workspaceRoot)
+    {
+        ArgumentNullException.ThrowIfNull(ui);
+        if (document is null || ui.ActiveUIDocument?.Document.PathName != ModelPath
+            || !string.Equals(document.Title, ModelTitle, StringComparison.Ordinal)
+            || !string.Equals(document.PathName, ModelPath, StringComparison.Ordinal))
+            throw new InvalidOperationException("Synkronisering av fysisk merke støtter bare den bekreftede BAS FBU-modellen.");
+        View view = ui.ActiveUIDocument.ActiveView;
+        if (!string.Equals(view.Name, ViewName, StringComparison.Ordinal) || view.IsTemplate
+            || view.IsTemporaryHideIsolateActive())
+            throw new InvalidOperationException("Handlingen krever det aktive, ikke-temporære viewet " + ViewName + ".");
+
+        string root = ResolveWorkspaceRoot(workspaceRoot);
+        IReadOnlyDictionary<int, string> fasit = Rule17ResetUnlistedConduitOccurrenceIds.ReadConfirmedOccurrencePairs(
+            Path.Combine(root, "config", WorkbookName), ModelTitle);
+        IReadOnlySet<string> confirmedMarks = fasit.Values.ToHashSet(StringComparer.Ordinal);
+        string historyPath = Path.Combine(root, "logs", "history", HistoryName);
+        Directory.CreateDirectory(Path.GetDirectoryName(historyPath)!);
+
+        var targets = new List<(Element Element, Parameter Parameter, string Before, string Mark)>();
+        int alreadyEqual = 0;
+        var skipped = new List<string>();
+        foreach (Element element in new FilteredElementCollector(document, view.Id)
+            .WherePasses(new ElementMulticategoryFilter(new[] { BuiltInCategory.OST_Conduit, BuiltInCategory.OST_ConduitFitting }))
+            .WhereElementIsNotElementType()
+            .Where(element => !element.IsHidden(view))
+            .OrderBy(element => element.Id.Value))
+        {
+            token.ThrowIfCancellationRequested();
+            if (!TryReadSingleString(element, "FOB_Entreprise", out string enterprise)
+                || !StringComparer.Ordinal.Equals(enterprise, Enterprise)
+                || !TryReadSingleString(element, "Size", out string size)
+                || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(size))
+                continue;
+            if (!TryReadSingleString(element, MarkParameter, out string mark)
+                || element.GetParameters(PhysicalMarkParameter) is not { Count: 1 } physical
+                || physical[0].StorageType != StorageType.String || physical[0].Element.Id != element.Id)
+            {
+                skipped.Add(element.Id.Value + ": merkestreng eller FOB_FysiskMerke mangler/er ugyldig");
+                continue;
+            }
+            string before = physical[0].AsString() ?? string.Empty;
+            if (StringComparer.Ordinal.Equals(before, mark)) { alreadyEqual++; continue; }
+            if (!confirmedMarks.Contains(mark))
+            {
+                skipped.Add(element.Id.Value + ": merkestrengen '" + mark + "' finnes ikke i fasiten");
+                continue;
+            }
+            if (physical[0].IsReadOnly)
+            {
+                skipped.Add(element.Id.Value + ": FOB_FysiskMerke er skrivebeskyttet");
+                continue;
+            }
+            targets.Add((element, physical[0], before, mark));
+        }
+
+        string summary = "kandidater=" + targets.Count + "; allerede lik=" + alreadyEqual + "; hoppet over=" + skipped.Count
+            + (skipped.Count > 0 ? " [" + string.Join("; ", skipped.Take(20)) + "]" : "");
+        if (!apply || targets.Count == 0) return "Regel 17 synk fysisk merke forhåndsvist: " + summary + ".";
+
+        if (document.IsWorkshared)
+            foreach (var target in targets)
+                if (WorksharingUtils.GetCheckoutStatus(document, target.Element.Id) == CheckoutStatus.OwnedByOtherUser)
+                    throw new InvalidOperationException("ElementId " + target.Element.Id.Value + " eies av en annen bruker; ingenting ble skrevet.");
+
+        var allowed = new HashSet<string>(new[] { PhysicalMarkParameter }, StringComparer.Ordinal);
+        var fingerprints = targets.ToDictionary(target => target.Element.Id.Value,
+            target => Rule17FillConduitFittingRoomInformation.Fingerprint(target.Element, allowed));
+        HashSet<long> beforeIds = GetElementIds(document);
+        var history = new List<string>
+        {
+            DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture),
+            "Synk FOB_FysiskMerke=FOB_Merkestreng i " + view.Name + "; " + summary
+        };
+        using var group = new TransactionGroup(document, "Regel 17 synkroniser FOB_FysiskMerke");
+        if (group.Start() != TransactionStatus.Started)
+            throw new InvalidOperationException("Transaksjonsgruppen kunne ikke startes.");
+        try
+        {
+            foreach (var batch in targets.Chunk(25))
+            {
+                token.ThrowIfCancellationRequested();
+                using var transaction = new Transaction(document, "Sett FOB_FysiskMerke");
+                if (transaction.Start() != TransactionStatus.Started)
+                    throw new InvalidOperationException("Transaksjonen kunne ikke startes.");
+                transaction.SetFailureHandlingOptions(transaction.GetFailureHandlingOptions()
+                    .SetClearAfterRollback(true).SetFailuresPreprocessor(new RejectFailures(history)));
+                foreach (var target in batch)
+                {
+                    if (!StringComparer.Ordinal.Equals(target.Parameter.AsString() ?? string.Empty, target.Before)
+                        || !target.Parameter.Set(target.Mark))
+                        throw new InvalidOperationException("FOB_FysiskMerke ble ikke skrevet på ElementId " + target.Element.Id.Value + ".");
+                }
+                TransactionStatus status = transaction.Commit();
+                if (status != TransactionStatus.Committed)
+                    throw new InvalidOperationException("Batch-commit ikke bekreftet: " + status + ".");
+            }
+            foreach (var target in targets)
+            {
+                Element current = document.GetElement(target.Element.Id)
+                    ?? throw new InvalidOperationException("Elementet mangler etter skriving: " + target.Element.Id.Value + ".");
+                if (!TryReadSingleString(current, PhysicalMarkParameter, out string after)
+                    || !StringComparer.Ordinal.Equals(after, target.Mark)
+                    || !TryReadSingleString(current, MarkParameter, out string markAfter)
+                    || !StringComparer.Ordinal.Equals(markAfter, target.Mark)
+                    || fingerprints[target.Element.Id.Value] != Rule17FillConduitFittingRoomInformation.Fingerprint(current, allowed))
+                    throw new InvalidOperationException("Etterkontroll feilet på ElementId " + target.Element.Id.Value + ".");
+            }
+            if (!beforeIds.SetEquals(GetElementIds(document)))
+                throw new InvalidOperationException("Elementutvalget ble endret under synkroniseringen.");
+            if (group.Assimilate() != TransactionStatus.Committed)
+                throw new InvalidOperationException("Transaksjonsgruppen ble ikke committed.");
+            history.Add("Resultat=utført og etterkontrollert; endret=" + targets.Count
+                + "; ElementId=" + string.Join(",", targets.Select(target => target.Element.Id.Value)));
+            AppendHistory(historyPath, history);
+            return "Regel 17 synk fysisk merke utført og etterkontrollert: " + summary + "; endret " + targets.Count + ".";
+        }
+        catch (Exception exception)
+        {
+            history.Add("FEIL: " + exception.Message);
+            if (group.GetStatus() == TransactionStatus.Started) history.Add("Rollback=" + group.RollBack());
+            try { AppendHistory(historyPath, history); } catch (IOException) { }
+            throw;
+        }
+    }
+
     private static bool IsBenignFollowOnChange(Document document, ElementId id)
     {
         Element? element = document.GetElement(id);
@@ -566,9 +1240,11 @@ public sealed class Rule17RegisterConduitRun
         string Mark,
         string RoomName,
         string RoomNumber,
+        string Physical,
         Parameter MarkParameter,
         Parameter RoomNameParameter,
-        Parameter RoomNumberParameter);
+        Parameter RoomNumberParameter,
+        Parameter PhysicalParameter);
 
     private static SelectedConduit ReadSelectedConduit(Element element)
     {
@@ -578,11 +1254,13 @@ public sealed class Rule17RegisterConduitRun
         Parameter markParameter = GetStringInstanceParameter(element, MarkParameter);
         Parameter roomNameParameter = GetStringInstanceParameter(element, RoomNameParameter);
         Parameter roomNumberParameter = GetStringInstanceParameter(element, RoomNumberParameter);
+        Parameter physicalParameter = GetStringInstanceParameter(element, PhysicalMarkParameter);
         return new SelectedConduit(element, enterprise, size, occurrenceId,
             markParameter.AsString() ?? string.Empty,
             roomNameParameter.AsString() ?? string.Empty,
             roomNumberParameter.AsString() ?? string.Empty,
-            markParameter, roomNameParameter, roomNumberParameter);
+            physicalParameter.AsString() ?? string.Empty,
+            markParameter, roomNameParameter, roomNumberParameter, physicalParameter);
     }
 
     private static Parameter GetStringInstanceParameter(Element element, string name)
@@ -593,6 +1271,14 @@ public sealed class Rule17RegisterConduitRun
             throw new InvalidOperationException(name + " mangler, er duplisert, feiltypet eller ikke en instansparameter på ElementId "
                 + element.Id.Value + ".");
         return parameters[0];
+    }
+
+    private static Parameter? TryGetStringInstanceParameter(Element element, string name)
+    {
+        IList<Parameter> parameters = element.GetParameters(name);
+        return parameters.Count == 1 && parameters[0].StorageType == StorageType.String
+            && parameters[0].Element.Id == element.Id
+            ? parameters[0] : null;
     }
 
     private static string ReadStringParameter(Element element, string name, bool required)
@@ -631,8 +1317,7 @@ public sealed class Rule17RegisterConduitRun
         return matches.SingleOrDefault();
     }
 
-    private static void ValidateExistingRoute(Document document, Rule17ConduitRoute route,
-        IReadOnlyDictionary<int, string> fasit)
+    private static void ValidateExistingRoute(Document document, Rule17ConduitRoute route)
     {
         foreach (Rule17ConduitRouteMember member in route.Members)
         {
@@ -643,18 +1328,6 @@ public sealed class Rule17RegisterConduitRun
                 || ReadStringParameter(element, "FOB_Entreprise", required: true) != Enterprise
                 || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(ReadStringParameter(element, "Size", required: true)))
                 throw new InvalidOperationException("Et tidligere registrert strekkmedlem har endret identitet eller omfang: "
-                    + member.ElementId + ".");
-            int currentOccurrenceId = ReadOccurrenceId(element);
-            if (currentOccurrenceId != member.OccurrenceId
-                || !StringComparer.Ordinal.Equals(ReadStringParameter(element, MarkParameter, required: true), member.Mark)
-                || !StringComparer.Ordinal.Equals(ReadStringParameter(element, RoomNameParameter, required: true), member.RoomName)
-                || !StringComparer.Ordinal.Equals(ReadStringParameter(element, RoomNumberParameter, required: true), member.RoomNumber))
-                throw new InvalidOperationException("Et tidligere registrert strekkmedlem har endrede merkedata eller romverdier: "
-                    + member.ElementId + ".");
-            if (currentOccurrenceId > 0
-                && (!fasit.TryGetValue(currentOccurrenceId, out string? expected)
-                    || !StringComparer.Ordinal.Equals(expected, member.Mark)))
-                throw new InvalidOperationException("Et tidligere registrert occurrence-par samsvarer ikke lenger med fasiten: "
                     + member.ElementId + ".");
         }
     }
@@ -712,6 +1385,245 @@ public sealed class Rule17RegisterConduitRun
             .ToList();
         updated.AddRange(affected.Where(plan => plan.Ownership is not null).Select(plan => plan.Ownership!));
         registry.ColorOverrides = updated;
+    }
+
+    private static RegistryReconciliation ReconcileRegisteredRouteSnapshots(
+        Document document, View view, Rule17ConduitRouteRegistry registry,
+        IEnumerable<Element> visibleElements, IReadOnlyList<ColorPlan> colorPlans,
+        IReadOnlyDictionary<int, string> fasit, DateTimeOffset checkedAt, CancellationToken token)
+    {
+        var visibleByUniqueId = visibleElements.ToDictionary(element => element.UniqueId, StringComparer.Ordinal);
+        var plansByUniqueId = colorPlans.ToDictionary(plan => plan.Element.UniqueId, StringComparer.Ordinal);
+        IReadOnlySet<string> confirmedMarks = fasit.Values.ToHashSet(StringComparer.Ordinal);
+        int refreshedMembers = 0;
+
+        foreach (Rule17ConduitRoute route in registry.Routes)
+        {
+            token.ThrowIfCancellationRequested();
+            var observed = new Dictionary<string, (Rule17ConduitRouteMember Member, Element Element, string Mark,
+                string RoomName, string RoomNumber, int OccurrenceId, bool RoomIssue)>(StringComparer.Ordinal);
+            bool routeChanged = false;
+
+            foreach (Rule17ConduitRouteMember member in route.Members)
+            {
+                token.ThrowIfCancellationRequested();
+                if (!visibleByUniqueId.TryGetValue(member.UniqueId, out Element? element))
+                {
+                    if (member.ActiveViewStatus != "Ikke kontrollert: ikke synlig i aktivt view"
+                        || member.ActiveViewColor != "Ikke synlig")
+                    {
+                        member.ActiveViewStatus = "Ikke kontrollert: ikke synlig i aktivt view";
+                        member.ActiveViewColor = "Ikke synlig";
+                        routeChanged = true;
+                        refreshedMembers++;
+                    }
+                    continue;
+                }
+
+                if (element.Id.Value != member.ElementId || !IsConduitOrFitting(element)
+                    || !TryReadSingleString(element, "FOB_Entreprise", out string enterprise)
+                    || !StringComparer.Ordinal.Equals(enterprise, Enterprise)
+                    || !TryReadSingleString(element, "Size", out string size)
+                    || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(size))
+                {
+                    SetUnreconciledMember(member, "Uavklart: elementets identitet eller K5B/Size-omfang avviker.",
+                        "Uavklart", checkedAt);
+                    routeChanged = true;
+                    refreshedMembers++;
+                    continue;
+                }
+
+                IList<Parameter> occurrenceParameters = element.GetParameters(OccurrenceParameter);
+                bool occurrenceReadable = occurrenceParameters.Count == 0
+                    || occurrenceParameters.Count == 1
+                    && occurrenceParameters[0].StorageType == StorageType.Integer
+                    && occurrenceParameters[0].Element.Id == element.Id
+                    && occurrenceParameters[0].AsInteger() >= 0;
+                int occurrenceId = occurrenceParameters.Count == 0 ? 0
+                    : occurrenceReadable ? occurrenceParameters[0].AsInteger() : 0;
+                bool markReadable = TryReadSingleString(element, MarkParameter, out string mark);
+                bool roomNameReadable = TryReadSingleString(element, RoomNameParameter, out string roomName);
+                bool roomNumberReadable = TryReadSingleString(element, RoomNumberParameter, out string roomNumber);
+                if (!occurrenceReadable || !markReadable || !roomNameReadable || !roomNumberReadable)
+                {
+                    SetUnreconciledMember(member,
+                        "Uavklart: forekomst-ID, merkestreng eller romparameter mangler/er ugyldig.",
+                        DescribeViewColor(view, element), checkedAt);
+                    routeChanged = true;
+                    refreshedMembers++;
+                    continue;
+                }
+
+                string color = DescribeViewColor(view, element);
+                bool roomIssue = HasRoomInformationIssue(element);
+                observed[member.UniqueId] = (member, element, mark, roomName, roomNumber, occurrenceId, roomIssue);
+                if (member.ActiveViewOccurrenceId != occurrenceId
+                    || !StringComparer.Ordinal.Equals(member.ActiveViewMark, mark)
+                    || !StringComparer.Ordinal.Equals(member.ActiveViewRoomName, roomName)
+                    || !StringComparer.Ordinal.Equals(member.ActiveViewRoomNumber, roomNumber)
+                    || !StringComparer.Ordinal.Equals(member.ActiveViewColor, color))
+                    routeChanged = true;
+                member.ActiveViewOccurrenceId = occurrenceId;
+                member.ActiveViewMark = mark;
+                member.ActiveViewRoomName = roomName;
+                member.ActiveViewRoomNumber = roomNumber;
+                member.ActiveViewColor = color;
+                member.ActiveViewCheckedAt = checkedAt;
+                refreshedMembers++;
+            }
+
+            foreach (var item in observed.Values)
+            {
+                item.Member.ActiveViewStatus = Rule17ConduitRunPolicy.GetActiveViewRouteStatus(
+                    markMatchesRoute: StringComparer.Ordinal.Equals(item.Mark, route.Mark),
+                    markConfirmed: Rule17ConduitRunPolicy.IsFasitConfirmedMark(item.Mark, confirmedMarks),
+                    roomIssue: item.RoomIssue);
+                item.Member.ActiveViewCheckedAt = checkedAt;
+            }
+
+            if (routeChanged) route.LastUpdatedAt = checkedAt;
+        }
+
+        int approvedRoutes = registry.Routes.Count(route =>
+            route.Members.All(member => StringComparer.Ordinal.Equals(member.ActiveViewStatus, "Godkjent")));
+        return new RegistryReconciliation(approvedRoutes, registry.Routes.Count - approvedRoutes, refreshedMembers);
+    }
+
+    private static void SetUnreconciledMember(
+        Rule17ConduitRouteMember member, string status, string color, DateTimeOffset checkedAt)
+    {
+        member.ActiveViewStatus = status;
+        member.ActiveViewColor = color;
+        member.ActiveViewCheckedAt = checkedAt;
+    }
+
+    private static RegistryReconciliation GetRegistryReconciliation(Rule17ConduitRouteRegistry registry)
+    {
+        int approved = registry.Routes.Count(route =>
+            route.Members.All(member => StringComparer.Ordinal.Equals(member.ActiveViewStatus, "Godkjent")));
+        return new RegistryReconciliation(approved, registry.Routes.Count - approved,
+            registry.Routes.Sum(route => route.Members.Count));
+    }
+
+    private static string DescribeRegisteredRouteConnections(Element element, IReadOnlySet<long> routeMemberIds)
+    {
+        ConnectorManager? manager = element is MEPCurve curve ? curve.ConnectorManager
+            : element is FamilyInstance instance ? instance.MEPModel?.ConnectorManager : null;
+        if (manager is null) return "ConnectorManager mangler";
+
+        var routeConnections = new SortedSet<long>();
+        var otherConnections = new SortedSet<long>();
+        foreach (Connector connector in manager.Connectors)
+        {
+            if (connector.ConnectorType != ConnectorType.End) continue;
+            foreach (Connector connected in connector.AllRefs)
+            {
+                if (connected.Owner.Id.Value == element.Id.Value
+                    || connected.ConnectorType != ConnectorType.End
+                    || !connector.IsConnectedTo(connected)
+                    || !connected.IsConnectedTo(connector))
+                    continue;
+                long connectedId = connected.Owner.Id.Value;
+                if (routeMemberIds.Contains(connectedId)) routeConnections.Add(connectedId);
+                else otherConnections.Add(connectedId);
+            }
+        }
+
+        return "gjensidig registrert=" + string.Join(",", routeConnections)
+            + "; gjensidig annet=" + string.Join(",", otherConnections);
+    }
+
+    private static void WriteRegisteredRouteSyncReport(
+        string path,
+        IReadOnlyList<RegisteredRouteSyncPlan> routePlans,
+        IReadOnlyList<string> skipped,
+        IReadOnlyList<ColorPlan> colorPlans,
+        View view,
+        string mode)
+    {
+        string[] syncHeaders =
+        {
+            "Status", "RouteId", "ElementId", "UniqueId", "Occurrence-ID før/etter",
+            "FOB_Merkestreng før", "FOB_Merkestreng etter", "Romnavn før", "Romnavn etter",
+            "dRofus_RoomfunctionNo før", "dRofus_RoomfunctionNo etter", "Endringer",
+            "Connectorforbindelser", "Occurrence-merknad"
+        };
+        List<string[]> memberRows = routePlans.Select(routePlan =>
+        {
+            MemberPlan plan = routePlan.Member;
+            return new[]
+            {
+                mode == "Utført og etterkontrollert" ? "VERIFIED" : "PLANNED",
+                routePlan.RouteId,
+                plan.Element.Id.Value.ToString(CultureInfo.InvariantCulture),
+                plan.Element.UniqueId,
+                plan.OccurrenceId.ToString(CultureInfo.InvariantCulture),
+                plan.BeforeMark,
+                plan.Values.Mark,
+                plan.BeforeRoomName,
+                plan.Values.RoomName,
+                plan.BeforeRoomNumber,
+                plan.Values.RoomNumber,
+                string.Join(", ", plan.ChangedParameters.OrderBy(value => value, StringComparer.Ordinal)),
+                routePlan.ConnectorSummary,
+                routePlan.OccurrenceWarning
+            };
+        }).ToList();
+
+        string[] skippedHeaders = { "Hoppet over" };
+        List<string[]> skippedRows = skipped.Select(item => new[] { item }).ToList();
+        Dictionary<long, MemberPlan> plannedMembers = routePlans.ToDictionary(
+            routePlan => routePlan.Member.Element.Id.Value, routePlan => routePlan.Member);
+        List<string[]> colorRows = colorPlans.Select(plan =>
+        {
+            plannedMembers.TryGetValue(plan.Element.Id.Value, out MemberPlan? memberPlan);
+            string mark = memberPlan?.Values.Mark
+                ?? (TryReadSingleString(plan.Element, MarkParameter, out string currentMark) ? currentMark : "");
+            string roomName = memberPlan?.Values.RoomName ?? ReadValueForReport(plan.Element, RoomNameParameter);
+            string roomNumber = memberPlan?.Values.RoomNumber ?? ReadValueForReport(plan.Element, RoomNumberParameter);
+            return new[]
+            {
+                plan.HasIssue ? "RØD" : "OK",
+                plan.Element.Id.Value.ToString(CultureInfo.InvariantCulture),
+                plan.Element.UniqueId,
+                TryReadSingleInteger(plan.Element, OccurrenceParameter)?.ToString(CultureInfo.InvariantCulture) ?? "",
+                mark,
+                roomName,
+                roomNumber,
+                plan.Issue
+            };
+        }).ToList();
+        var summary = new List<string[]>
+        {
+            new[] { "Modus", mode },
+            new[] { "View", view.Name },
+            new[] { "View UniqueId", view.UniqueId },
+            new[] { "Registrerte medlemmer planlagt", routePlans.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Hoppet over", skipped.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Fargeplaner", colorPlans.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Elementer med fargeavvik", colorPlans.Count(plan => plan.HasIssue).ToString(CultureInfo.InvariantCulture) },
+            new[] { "Fargeoverstyringer som endres", colorPlans.Count(plan => plan.NeedsChange).ToString(CultureInfo.InvariantCulture) },
+            new[] { "Forekomst-ID", "Beholdes uendret; avvik vises i medlemsarket." },
+            new[] { "Connectorer", "Bare fysisk tilkobling bekreftet gjensidig er rapportert; ingen forbindelser endres." }
+        };
+        ExcelListReportWriter.Write(path, new[]
+        {
+            new ExcelListReportWriter.WorksheetData("Medlemmer", syncHeaders, memberRows),
+            new ExcelListReportWriter.WorksheetData("Hoppet over", skippedHeaders, skippedRows),
+            new ExcelListReportWriter.WorksheetData("Fargeplan", ColorHeaders, colorRows),
+            new ExcelListReportWriter.WorksheetData("Sammendrag", SummaryHeaders, summary)
+        }, overwriteExisting: File.Exists(path));
+    }
+
+    private static string DescribeViewColor(View view, Element element)
+    {
+        using OverrideGraphicSettings overrides = view.GetElementOverrides(element.Id);
+        Color line = overrides.ProjectionLineColor;
+        Color fill = overrides.SurfaceForegroundPatternColor;
+        if (IsSameColor(line, AlertRed) && IsSameColor(fill, AlertRed)) return "Rød";
+        if (IsSameColor(line, OkGray) && IsSameColor(fill, OkGray)) return "Grå";
+        if (!line.IsValid && !fill.IsValid) return "Ingen overstyring";
+        return "Annen/ufullstendig overstyring";
     }
 
     private static ColorPlan[] CreateColorPlans(Document document, View view, IEnumerable<Element> visibleConduits,
@@ -909,7 +1821,9 @@ public sealed class Rule17RegisterConduitRun
             || ReadOccurrenceId(current) != plan.OccurrenceId
             || !StringComparer.Ordinal.Equals(plan.MarkParameter.AsString() ?? string.Empty, plan.BeforeMark)
             || !StringComparer.Ordinal.Equals(plan.RoomNameParameter.AsString() ?? string.Empty, plan.BeforeRoomName)
-            || !StringComparer.Ordinal.Equals(plan.RoomNumberParameter.AsString() ?? string.Empty, plan.BeforeRoomNumber))
+            || !StringComparer.Ordinal.Equals(plan.RoomNumberParameter.AsString() ?? string.Empty, plan.BeforeRoomNumber)
+            || plan.PhysicalParameter is null
+            || !StringComparer.Ordinal.Equals(plan.PhysicalParameter.AsString() ?? string.Empty, plan.BeforePhysical))
             throw new InvalidOperationException("Strekkets modell-, view-, entreprise-, størrelse- eller ID-grunnlag endret seg før skriving.");
 
         if (plan.OccurrenceId > 0)
@@ -921,14 +1835,77 @@ public sealed class Rule17RegisterConduitRun
         }
     }
 
+    private static void VerifyRegisteredRouteMember(
+        UIApplication ui, Document document, View view, MemberPlan plan)
+    {
+        Element element = plan.Element;
+        if (ui.ActiveUIDocument?.ActiveView.Id.Value != view.Id.Value
+            || view.IsTemporaryHideIsolateActive()
+            || element.IsHidden(view)
+            || document.GetElement(element.Id) is not Element current
+            || current.UniqueId != element.UniqueId || !IsConduitOrFitting(current)
+            || !StringComparer.Ordinal.Equals(ReadStringParameter(current, "FOB_Entreprise", required: true), Enterprise)
+            || !Rule14RoomValueValidator.HasSizeAtLeast50Mm(ReadStringParameter(current, "Size", required: true))
+            || ReadOccurrenceId(current) != plan.OccurrenceId
+            || !StringComparer.Ordinal.Equals(ReadStringParameter(current, MarkParameter, required: true), plan.BeforeMark)
+            || !StringComparer.Ordinal.Equals(ReadStringParameter(current, RoomNameParameter, required: true), plan.BeforeRoomName)
+            || !StringComparer.Ordinal.Equals(ReadStringParameter(current, RoomNumberParameter, required: true), plan.BeforeRoomNumber)
+            || plan.PhysicalParameter is not null
+                && !StringComparer.Ordinal.Equals(
+                    ReadStringParameter(current, PhysicalMarkParameter, required: true), plan.BeforePhysical))
+            throw new InvalidOperationException("Registermedlemmet endret seg før skriving på ElementId "
+                + element.Id.Value + ".");
+
+        if (document.IsWorkshared
+            && WorksharingUtils.GetCheckoutStatus(document, current.Id) == CheckoutStatus.OwnedByOtherUser)
+            throw new InvalidOperationException("ElementId " + current.Id.Value
+                + " ble eid av en annen bruker før skriving.");
+
+        bool changesRoom = plan.ChangedParameters.Contains(RoomNameParameter)
+            || plan.ChangedParameters.Contains(RoomNumberParameter);
+        if (changesRoom && plan.OccurrenceId > 0)
+        {
+            IList<Parameter> roomLocks = current.GetParameters(RoomLockParameter);
+            if (roomLocks.Count != 1 || roomLocks[0].StorageType != StorageType.Integer
+                || roomLocks[0].Element.Id != current.Id || roomLocks[0].AsInteger() != 0)
+                throw new InvalidOperationException("Romrelasjonen ble låst eller ugyldig på ElementId "
+                    + current.Id.Value + " før skriving.");
+        }
+    }
+
+    private static void VerifyRegisteredRouteMemberWrites(IEnumerable<RegisteredRouteSyncPlan> routePlans)
+    {
+        foreach (RegisteredRouteSyncPlan routePlan in routePlans)
+        {
+            MemberPlan plan = routePlan.Member;
+            Element current = plan.Element.Document.GetElement(plan.Element.Id)
+                ?? throw new InvalidOperationException("Elementet mangler etter synkronisering: "
+                    + plan.Element.Id.Value + ".");
+            if (!TryReadSingleString(current, MarkParameter, out string mark)
+                || !StringComparer.Ordinal.Equals(mark, plan.Values.Mark)
+                || !TryReadSingleString(current, RoomNameParameter, out string roomName)
+                || !StringComparer.Ordinal.Equals(roomName, plan.Values.RoomName)
+                || !TryReadSingleString(current, RoomNumberParameter, out string roomNumber)
+                || !StringComparer.Ordinal.Equals(roomNumber, plan.Values.RoomNumber)
+                || ReadOccurrenceId(current) != plan.OccurrenceId
+                || plan.PhysicalParameter is not null
+                    && !StringComparer.Ordinal.Equals(
+                        ReadStringParameter(current, PhysicalMarkParameter, required: true), plan.BeforePhysical))
+                throw new InvalidOperationException("Etterkontroll av registerverdiene feilet på ElementId "
+                    + plan.Element.Id.Value + ".");
+        }
+    }
+
     private static void VerifyMemberWrites(IEnumerable<MemberPlan> plans)
     {
         foreach (MemberPlan plan in plans)
         {
             if (!StringComparer.Ordinal.Equals(plan.MarkParameter.AsString() ?? string.Empty, plan.Values.Mark)
                 || !StringComparer.Ordinal.Equals(plan.RoomNameParameter.AsString() ?? string.Empty, plan.Values.RoomName)
-                || !StringComparer.Ordinal.Equals(plan.RoomNumberParameter.AsString() ?? string.Empty, plan.Values.RoomNumber))
-                throw new InvalidOperationException("Etterkontroll av merkestreng/romverdier feilet på ElementId "
+                || !StringComparer.Ordinal.Equals(plan.RoomNumberParameter.AsString() ?? string.Empty, plan.Values.RoomNumber)
+                || plan.PhysicalParameter is null
+                || !StringComparer.Ordinal.Equals(plan.PhysicalParameter.AsString() ?? string.Empty, plan.Values.Mark))
+                throw new InvalidOperationException("Etterkontroll av merkestreng/fysisk merke/romverdier feilet på ElementId "
                     + plan.Element.Id.Value + ".");
         }
     }
@@ -1166,43 +2143,82 @@ public sealed class Rule17RegisterConduitRun
 
     private static void WriteCurrentRegistryWorkbook(string path, Rule17ConduitRouteRegistry registry)
     {
-        string[] headers =
+        string[] memberHeaders =
         {
             "RouteId", "Status", "Modellsti", "ViewUniqueId", "RepresentativeUniqueId",
-            "ElementId", "UniqueId", "drofus_occurrence_id", "FOB_Merkestreng",
-            "Romnavn snapshot", "dRofus_RoomfunctionNo snapshot", "Registrert"
+            "ElementId", "UniqueId", "drofus_occurrence_id ved registrering",
+            "drofus_occurrence_id i aktivt view", "FOB_Merkestreng for rute",
+            "FOB_Merkestreng ved registrering", "FOB_Merkestreng i aktivt view",
+            "Romnavn ved registrering", "Romnavn i aktivt view", "dRofus_RoomfunctionNo ved registrering",
+            "dRofus_RoomfunctionNo i aktivt view", "Farge i aktivt view",
+            "Kontrollert i aktivt view", "Registrert"
         };
-        List<string[]> rows = registry.Routes
+        Rule17ConduitRoute[] orderedRoutes = registry.Routes
             .OrderBy(route => route.RegisteredAt)
             .ThenBy(route => route.RouteId, StringComparer.Ordinal)
+            .ToArray();
+        List<string[]> memberRows = orderedRoutes
             .SelectMany(route => route.Members.OrderBy(member => member.ElementId)
                 .Select(member => new[]
                 {
                     route.RouteId,
-                    "Registered",
+                    member.ActiveViewStatus ?? "Ikke kontrollert",
                     registry.ModelPath,
                     registry.ViewUniqueId,
                     route.RepresentativeUniqueId,
                     member.ElementId.ToString(CultureInfo.InvariantCulture),
                     member.UniqueId,
                     member.OccurrenceId.ToString(CultureInfo.InvariantCulture),
+                    member.ActiveViewOccurrenceId?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    route.Mark,
                     member.Mark,
+                    member.ActiveViewMark ?? "",
                     member.RoomName,
+                    member.ActiveViewRoomName ?? "",
                     member.RoomNumber,
+                    member.ActiveViewRoomNumber ?? "",
+                    member.ActiveViewColor ?? "Ikke kontrollert",
+                    member.ActiveViewCheckedAt?.ToString("O", CultureInfo.InvariantCulture) ?? "",
                     route.RegisteredAt.ToString("O", CultureInfo.InvariantCulture)
                 }))
+            .ToList();
+        var approvedRoutes = orderedRoutes
+            .Where(route => route.Members.All(member =>
+                StringComparer.Ordinal.Equals(member.ActiveViewStatus, "Godkjent")))
+            .Select(route => new[]
+            {
+                route.RouteId,
+                "Godkjent",
+                route.Mark,
+                route.RepresentativeUniqueId,
+                route.Members.Count.ToString(CultureInfo.InvariantCulture),
+                string.Join(", ", route.Members.OrderBy(member => member.ElementId)
+                    .Select(member => member.ElementId.ToString(CultureInfo.InvariantCulture))),
+                route.RegisteredAt.ToString("O", CultureInfo.InvariantCulture),
+                route.LastUpdatedAt?.ToString("O", CultureInfo.InvariantCulture) ?? ""
+            })
+            .ToList();
+        List<string[]> reviewRows = memberRows
+            .Where(row => !StringComparer.Ordinal.Equals(row[1], "Godkjent"))
             .ToList();
         var summary = new List<string[]>
         {
             new[] { "Modellsti", registry.ModelPath },
             new[] { "ViewUniqueId", registry.ViewUniqueId },
-            new[] { "Strekk", registry.Routes.Count.ToString(CultureInfo.InvariantCulture) },
-            new[] { "Medlemmer", rows.Count.ToString(CultureInfo.InvariantCulture) },
-            new[] { "Datamerknad", "Rom- og merkefeltene er snapshots fra registrering; kontrolleres mot Revit før senere bruk." }
+            new[] { "Registrerte strekk", orderedRoutes.Length.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Godkjente strekk", approvedRoutes.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Strekk som krever avklaring", (orderedRoutes.Length - approvedRoutes.Count).ToString(CultureInfo.InvariantCulture) },
+            new[] { "Registrerte medlemmer", memberRows.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Medlemmer som krever avklaring", reviewRows.Count.ToString(CultureInfo.InvariantCulture) },
+            new[] { "Datamerknad", "Farge, merkestreng og romdata avstemmes fra aktivt view ved hver vellykket farge-/registreringskjøring. Gruppemedlemskap endres ikke av avstemmingen." }
         };
         ExcelListReportWriter.Write(path, new[]
         {
-            new ExcelListReportWriter.WorksheetData("Medlemmer", headers, rows),
+            new ExcelListReportWriter.WorksheetData("Godkjente strekk",
+                new[] { "RouteId", "Status", "FOB_Merkestreng", "RepresentativeUniqueId", "Antall medlemmer",
+                    "ElementId-er", "Registrert", "Sist oppdatert" }, approvedRoutes),
+            new ExcelListReportWriter.WorksheetData("Medlemmer", memberHeaders, memberRows),
+            new ExcelListReportWriter.WorksheetData("Avstemming", memberHeaders, reviewRows),
             new ExcelListReportWriter.WorksheetData("Sammendrag", SummaryHeaders, summary)
         }, overwriteExisting: File.Exists(path));
     }

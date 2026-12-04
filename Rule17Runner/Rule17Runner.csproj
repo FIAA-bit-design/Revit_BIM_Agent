@@ -4,7 +4,7 @@
     <Authors>AEC AB</Authors>
     <Version>0.0.1</Version>
     <Title>Rule17Runner</Title>
-    <Description>Rule 17 actions for K5B conduit runs and fittings, including room information, route registration, issue coloring, and occurrence ID reset.</Description>
+    <Description>Rule 17 actions for K5B conduit runs and fittings, including room information, route registration and synchronization, issue coloring, and occurrence ID reset.</Description>
     <PackageTags>Revit;Assistant;Automation</PackageTags>
     <MainRevitVersion>2026</MainRevitVersion>
     <LangVersion>12</LangVersion>

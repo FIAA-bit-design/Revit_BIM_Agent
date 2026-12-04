@@ -1,0 +1,649 @@
+{
+  "Schema": 1,
+  "ModelPath": "Autodesk Docs://Fornebubanen/U_F_BAS_FBU_RIE_XXX.rvt",
+  "ViewUniqueId": "de4230d4-6fe4-409e-ab70-d52643c0ecac-01132cb6",
+  "Routes": [
+    {
+      "RouteId": "c4cc62e254dd4fc6b7c2c19537efba6f",
+      "RepresentativeUniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082",
+      "Mark": "BYG204-460-TRR-592",
+      "RegisteredAt": "2026-12-03T08:30:34.873083+01:00",
+      "LastUpdatedAt": "2026-12-03T08:37:50.4361551+01:00",
+      "Members": [
+        {
+          "ElementId": 13602946,
+          "UniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9082",
+          "OccurrenceId": 665862,
+          "Mark": "BYG204-460-TRR-592",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        },
+        {
+          "ElementId": 16076641,
+          "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54f61",
+          "OccurrenceId": 0,
+          "Mark": "BYG204-460-TRR-592",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        }
+      ]
+    },
+    {
+      "RouteId": "d9cff3194b75407fb80b189c9270cfde",
+      "RepresentativeUniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151",
+      "Mark": "BYG204-460-TRR-593",
+      "RegisteredAt": "2026-12-03T08:45:12.4452572+01:00",
+      "LastUpdatedAt": "2026-12-03T08:50:11.4679069+01:00",
+      "Members": [
+        {
+          "ElementId": 13603153,
+          "UniqueId": "4bbb86e8-c6d8-4c1c-b9b5-34229f9f1900-00cf9151",
+          "OccurrenceId": 665863,
+          "Mark": "BYG204-460-TRR-593",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        },
+        {
+          "ElementId": 16076758,
+          "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54fd6",
+          "OccurrenceId": 0,
+          "Mark": "BYG204-460-TRR-593",
+          "RoomName": "Kontorlandskap",
+          "RoomNumber": "M3H1.02"
+        }
+      ]
+    },
+    {
+      "RouteId": "939b37a9b59e4863adec73f195557ad1",
+      "RepresentativeUniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f",
+      "Mark": "BYG201-460-TRR-111",
+      "RegisteredAt": "2026-12-03T09:46:13.5164414+01:00",
+      "LastUpdatedAt": "2026-12-03T09:46:13.5164414+01:00",
+      "Members": [
+        {
+          "ElementId": 14794421,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1beb5",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14794575,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f",
+          "OccurrenceId": 813327,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14794924,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c0ac",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795145,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c189",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795249,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c1f1",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795251,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c1f3",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795300,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c224",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795318,
+          "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c236",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14795335,
+          "UniqueId": "0cf5d9b6-2299-405d-a17e-5dfa97de3f7f-00e1c247",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-111",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        }
+      ]
+    },
+    {
+      "RouteId": "a3ccc44aaedf43f4944f1d7798b36cd4",
+      "RepresentativeUniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d",
+      "Mark": "BYG201-460-TRR-110",
+      "RegisteredAt": "2026-12-03T09:46:59.2676041+01:00",
+      "LastUpdatedAt": "2026-12-03T09:46:59.2676041+01:00",
+      "Members": [
+        {
+          "ElementId": 14798332,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1cdfc",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798357,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce15",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798381,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d",
+          "OccurrenceId": 813326,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798395,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce3b",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798451,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce73",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798517,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ceb5",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        },
+        {
+          "ElementId": 14798686,
+          "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1cf5e",
+          "OccurrenceId": 0,
+          "Mark": "BYG201-460-TRR-110",
+          "RoomName": "VVS-sjakt",
+          "RoomNumber": "C3U2.02"
+        }
+      ]
+    }
+  ],
+  "ColorOverrides": [
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1beb5",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1bf4f",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c0ac",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c189",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c236",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1cdfc",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce15",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce2d",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ceb5",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d277",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d29a",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d33b",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d3b6",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d64f",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d753",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d7e2",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ac8e",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ad73",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54f61",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "5d7867df-f8de-4f39-9b52-c9cbf7492932-00f54fd6",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1b863",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1be05",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c1f1",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c1f3",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "202f8716-30e3-4f80-b110-298320d54e9c-00e1c224",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0cf5d9b6-2299-405d-a17e-5dfa97de3f7f-00e1c247",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce3b",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1ce73",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "0772aaf6-1743-48de-8645-5556dee7db04-00e1cf5e",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d762",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d78f",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d79c",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d7b2",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d7ec",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ac9d",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    },
+    {
+      "UniqueId": "a3a0dbdc-0df2-48cb-a03e-990f544703a7-00e8ad7b",
+      "ProjectionLineColorValid": false,
+      "ProjectionLineRed": 0,
+      "ProjectionLineGreen": 0,
+      "ProjectionLineBlue": 0,
+      "SurfaceColorValid": false,
+      "SurfaceRed": 0,
+      "SurfaceGreen": 0,
+      "SurfaceBlue": 0,
+      "SurfacePatternId": -1
+    }
+  ]
+}

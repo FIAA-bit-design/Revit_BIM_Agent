@@ -40,6 +40,15 @@ public class Rule17RunnerCommand : IRevitExtension<Rule17RunnerArgs>
                 "RegisterAndColor" => new Rule17RegisterConduitRun().Run(
                     context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
                     workspaceRoot: args.WorkspaceRoot),
+                "ColorActiveView" => new Rule17RegisterConduitRun().ColorActiveView(
+                    context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
+                    workspaceRoot: args.WorkspaceRoot),
+                "SyncRegisteredRoutes" => new Rule17RegisterConduitRun().SyncRegisteredRoutes(
+                    context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
+                    workspaceRoot: args.WorkspaceRoot),
+                "SyncPhysicalMark" => new Rule17RegisterConduitRun().SyncPhysicalMark(
+                    context.UIApplication, document, cancellationToken, apply: !args.PreviewOnly,
+                    workspaceRoot: args.WorkspaceRoot),
                 _ => throw new ValidationException("Ukjent Regel 17-handling: " + args.Action)
             };
             return result.StartsWith("Regel 17 FEIL", StringComparison.Ordinal)

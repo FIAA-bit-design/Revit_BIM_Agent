@@ -85,6 +85,14 @@ Check(Rule17ConduitRunPolicy.IsFasitConfirmedMark("BYG201-460-TRR-091", confirme
     && !Rule17ConduitRunPolicy.IsFasitConfirmedMark("byg201-460-trr-091", confirmedMarks)
     && !Rule17ConduitRunPolicy.IsFasitConfirmedMark("--", confirmedMarks),
     "Rødvarsling følger Rule12: bekreftet merkestreng godtas uavhengig av occurrence-ID.");
+Check(Rule17ConduitRunPolicy.GetActiveViewRouteStatus(true, true, false) == "Godkjent"
+    && Rule17ConduitRunPolicy.GetActiveViewRouteStatus(false, true, false)
+        == "Avklaring: merkestreng avviker fra registrert strekk"
+    && Rule17ConduitRunPolicy.GetActiveViewRouteStatus(true, true, true)
+        == "Ikke godkjent: rominformasjon mangler eller er ugyldig"
+    && Rule17ConduitRunPolicy.GetActiveViewRouteStatus(true, false, true)
+        == "Ikke godkjent: merkestreng og rominformasjon avviker",
+    "Aktiv view-avstemming godkjenner bare samsvarende merkestreng og gyldig fasit/rominformasjon.");
 Check(Rule17ConduitRunPolicy.ShouldRestoreColorOverride(true, true)
     && !Rule17ConduitRunPolicy.ShouldRestoreColorOverride(false, true)
     && !Rule17ConduitRunPolicy.ShouldRestoreColorOverride(true, false),

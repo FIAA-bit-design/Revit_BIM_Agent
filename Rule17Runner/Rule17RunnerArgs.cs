@@ -5,8 +5,8 @@ namespace Rule17Runner;
 
 public class Rule17RunnerArgs
 {
-    [TextField(Label = "Handling", ToolTip = "Velg romutfylling, fasitbasert registrering av K5B-trekkerørstrekk eller nullstilling av forekomst-ID.")]
-    [RegularExpression("^(FillMissingRoomInformation|ResetUnlistedOccurrenceIds|RegisterAndColor)$")]
+    [TextField(Label = "Handling", ToolTip = "Velg romutfylling, fasitbasert registrering eller avstemming av K5B-trekkerørsstrekk, fargelegging, eller nullstilling av forekomst-ID.")]
+    [RegularExpression("^(FillMissingRoomInformation|ResetUnlistedOccurrenceIds|RegisterAndColor|ColorActiveView|SyncRegisteredRoutes|SyncPhysicalMark)$")]
     public string Action { get; set; } = "FillMissingRoomInformation";
 
     [BooleanField(Label = "Bare forhåndsvisning", ToolTip = "La stå på for skriveplan; sett av bare når den valgte Regel 17-handlingen skal endre modellen.")]

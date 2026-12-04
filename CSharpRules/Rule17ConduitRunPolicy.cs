@@ -46,6 +46,15 @@ internal static class Rule17ConduitRunPolicy
     internal static bool IsFasitConfirmedMark(string mark, IReadOnlySet<string> confirmedMarks) =>
         !Rule17RoomFillPolicy.IsMissingRoomText(mark) && confirmedMarks.Contains(mark);
 
+    internal static string GetActiveViewRouteStatus(bool markMatchesRoute, bool markConfirmed, bool roomIssue)
+    {
+        if (!markMatchesRoute) return "Avklaring: merkestreng avviker fra registrert strekk";
+        if (!markConfirmed && roomIssue) return "Ikke godkjent: merkestreng og rominformasjon avviker";
+        if (!markConfirmed) return "Ikke godkjent: merkestreng finnes ikke i fasiten";
+        if (roomIssue) return "Ikke godkjent: rominformasjon mangler eller er ugyldig";
+        return "Godkjent";
+    }
+
     internal static bool ShouldRestoreColorOverride(bool ownedByRule17, bool stillMatchesRule17Alert) =>
         ownedByRule17 && stillMatchesRule17Alert;
 }

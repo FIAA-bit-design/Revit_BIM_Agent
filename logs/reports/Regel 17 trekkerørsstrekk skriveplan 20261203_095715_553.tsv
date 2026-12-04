@@ -1,0 +1,6 @@
+RouteId	ElementId	UniqueId	OccurrenceId	Representant	Merkestreng før	Merkestreng etter	Romnavn før	Romnavn etter	Romnummer før	Romnummer etter	Endringer
+57e5b002b47247a9b46f4f94058965ce	14799656	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d277	0	Nei	-460-TRR-	BYG201-460-TRR-118	VVS sjakt	VVS sjakt	L2H2.03	L2H2.03	FOB_FysiskMerke, FOB_Merkestreng
+57e5b002b47247a9b46f4f94058965ce	14800493	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d66d	813331	Ja	BYG201-460-TRR-118	BYG201-460-TRR-118	VVS sjakt	VVS sjakt	L2H2.03	L2H2.03	
+57e5b002b47247a9b46f4f94058965ce	14800723	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d753	0	Nei	-460-TRR-	BYG201-460-TRR-118	VVS sjakt	VVS sjakt	L2H2.03	L2H2.03	FOB_FysiskMerke, FOB_Merkestreng
+57e5b002b47247a9b46f4f94058965ce	14800738	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d762	0	Nei	BYG201-460-TRR-284	BYG201-460-TRR-118	--	VVS sjakt	--	L2H2.03	FOB_FysiskMerke, FOB_Merkestreng, Romnavn, dRofus_RoomfunctionNo
+57e5b002b47247a9b46f4f94058965ce	14800818	24f52b62-6d95-4e2f-b578-d8a765b6a126-00e1d7b2	0	Nei	BYG201-460-TRR-284	BYG201-460-TRR-118	--	VVS sjakt	--	L2H2.03	FOB_FysiskMerke, FOB_Merkestreng, Romnavn, dRofus_RoomfunctionNo
